@@ -23,11 +23,6 @@ function navigate(view) {
   if (view !== 'overview') renderDetailView(view);
 }
 
-function navigateFromUrl() {
-  const view = new URLSearchParams(window.location.search).get('view');
-  navigate(document.getElementById(`view-${view}`) ? view : 'overview');
-}
-
 function renderDailyCard(prediction) {
   const target = state.data.settings.daily_target_odds;
   $('#daily-target').textContent = fmtOdds(target);
@@ -137,37 +132,8 @@ function populateSettings(settings) {
       ? `<div><strong>API-Sports rate limit reached</strong><p>Wait until the API-Sports request limit resets. No odds or predictions are displayed.</p></div><span class="tag amber-tag">Rate limit</span>`
       : `<div><strong>API-Sports not live</strong><p>${escapeHtml(state.data.message || 'API-Sports odds are not currently verified.')}</p></div><span class="tag amber-tag">Not live</span>`;
 }
-function setBackendAvailability(available) {
-  $('#backend-notice').hidden = available;
-  $('#provider-notice-container').hidden = !available;
-  $('#api-health-label').textContent = available ? 'API HEALTHY' : 'API UNAVAILABLE';
-  $('#api-health-dot').className = `status-dot ${available ? 'mint' : 'amber'}`;
-  $$('#save-daily, #save-acc, #retrain-btn, #settings-form button[type="submit"], [data-export]').forEach(button => {
-    button.disabled = !available;
-  });
-}
-
-async function load() {
-  try {
-    state.data = await api('/api/overview');
-    renderOverview();
-    renderDetailView(state.activeView);
-    setBackendAvailability(true);
-    return true;
-  } catch {
-    $('#provider-chip-label').textContent = 'Not live';
-    $('#provider-delay').textContent = 'API unavailable';
-    $('#provider-dot').className = 'status-dot amber';
-    setBackendAvailability(false);
-    return false;
-  }
-}
-
-async function refresh() {
-  showToast('Refreshing provider feed…');
-  if (!await load()) { showToast('Dashboard API unavailable.'); return; }
-  showToast(state.data?.provider_status === 'CONNECTED' ? 'API-Sports odds refreshed.' : 'API-Sports odds are not live.');
-}
+async function load() { try { state.data = await api('/api/overview'); renderOverview(); } catch (error) { showToast(error.message); } }
+async function refresh() { showToast('Refreshing provider feed…'); await load(); showToast(state.data?.provider_status === 'CONNECTED' ? 'API-Sports odds refreshed.' : 'API-Sports odds are not live.'); }
 async function saveSettings(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -262,17 +228,8 @@ async function confirmSlip(slipId) {
 
 document.addEventListener('click', (event) => {
   const item = event.target.closest('[data-view]');
-  if (!item) return;
-  const view = item.dataset.view;
-  if (view !== state.activeView) {
-    const url = new URL(window.location.href);
-    if (view === 'overview') url.searchParams.delete('view');
-    else url.searchParams.set('view', view);
-    window.history.pushState(null, '', url);
-  }
-  navigate(view);
+  if (item) navigate(item.dataset.view);
 });
-window.addEventListener('popstate', navigateFromUrl);
 $('#mobile-menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 $('#refresh-btn').addEventListener('click', refresh); $('#overview-refresh').addEventListener('click', refresh);
 $('#settings-form').addEventListener('submit', saveSettings);
@@ -280,5 +237,4 @@ $('#save-daily').addEventListener('click', () => openPredictionChoice('daily'));
 $('#save-acc').addEventListener('click', () => openPredictionChoice('accumulator'));
 $('#retrain-btn').addEventListener('click', async () => { const result = await api('/api/model/retrain', {method:'POST'}); showToast(result.message); });
 $$('[data-export]').forEach(button => button.addEventListener('click', () => { window.location.href = `/api/export/${button.dataset.export}`; showToast('CSV download started.'); }));
-navigateFromUrl();
 load();
