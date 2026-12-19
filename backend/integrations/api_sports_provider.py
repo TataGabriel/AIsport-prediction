@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 
-ALLOWED_MARKETS = {"WIN", "DRAW", "BTTS", "GOAL OVER", "GOAL UNDER"}
+ALLOWED_MARKETS = {"WIN", "DRAW", "BTTS", "GOAL OVER", "GOAL UNDER", "POINTS OVER", "POINTS UNDER"}
 
 
 class ApiSportsError(RuntimeError):
@@ -400,7 +400,11 @@ class ApiSportsProvider:
                     if not isinstance(bet, dict):
                         continue
                     bet_name = str(bet.get("name") or "").strip().lower()
-                    if bet_name not in {"winner", "match winner", "money line"}:
+                    if "player" in bet_name:
+                        continue
+                    if bet_name not in {"winner", "match winner", "money line"} and not (
+                        "total" in bet_name or "over/under" in bet_name or "over under" in bet_name
+                    ):
                         continue
                     values = bet.get("values")
                     if not isinstance(values, list):
@@ -417,8 +421,21 @@ class ApiSportsProvider:
                         selection = str(value.get("value") or "").strip()
                         if not selection:
                             continue
+                        selection_lower = selection.lower()
+                        line = value.get("handicap") or value.get("line")
+                        if line is not None and selection_lower in {"over", "under"}:
+                            selection = f"{selection} {line}"
+                            selection_lower = selection.lower()
+                        if bet_name in {"winner", "match winner", "money line"}:
+                            market = "DRAW" if selection_lower == "draw" else "WIN"
+                        elif selection_lower.startswith("over"):
+                            market = "POINTS OVER"
+                        elif selection_lower.startswith("under"):
+                            market = "POINTS UNDER"
+                        else:
+                            continue
                         result.append({
-                            "market": "WIN",
+                            "market": market,
                             "selection": selection,
                             "odds": odds,
                             "odds_timestamp": odds_timestamp,

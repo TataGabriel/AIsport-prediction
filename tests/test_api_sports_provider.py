@@ -70,9 +70,19 @@ def test_football_market_mapping():
     assert provider._map_football_market("GOAL_TOTAL", "Goals Over/Under", "Under 2.5") == "GOAL UNDER"
 
 
-def test_basketball_win_only_and_tennis_not_supported():
+def test_basketball_markets_and_tennis_not_supported(monkeypatch):
     provider = ApiSportsProvider(api_key="test-key")
     assert provider._basketball_odds(None) == []
+    monkeypatch.setattr(provider, "_get", lambda *args, **kwargs: {"response": [{
+        "update": iso(datetime.now(timezone.utc) - timedelta(minutes=1)),
+        "bookmakers": [{"name": "1xBet", "bets": [
+            {"name": "Winner", "values": [{"value": "Home", "odd": "1.90"}, {"value": "Away", "odd": "2.10"}, {"value": "Draw", "odd": "8.00"}]},
+            {"name": "Totals", "values": [{"value": "Over", "handicap": "180.5", "odd": "1.85"}, {"value": "Under", "handicap": "180.5", "odd": "1.95"}]},
+        ]}],
+    }]})
+    markets = provider._basketball_odds(42)
+    assert {market["market"] for market in markets} == {"WIN", "DRAW", "POINTS OVER", "POINTS UNDER"}
+    assert {market["selection"] for market in markets if market["market"] == "POINTS OVER"} == {"Over 180.5"}
     assert not hasattr(provider, "fetch_tennis")
     assert "Tennis" not in {"Football", "Basketball"}
 
