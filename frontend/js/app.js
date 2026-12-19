@@ -245,6 +245,7 @@ document.addEventListener('click', (event) => {
   if (item) navigate(item.dataset.view);
 });
 $('#mobile-menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+$('#sidebar-close').addEventListener('click', () => $('#sidebar').classList.remove('open'));
 $('#refresh-btn').addEventListener('click', refresh); $('#overview-refresh').addEventListener('click', refresh);
 $('#settings-form').addEventListener('submit', saveSettings);
 $('#save-daily').addEventListener('click', () => openPredictionChoice('daily'));
