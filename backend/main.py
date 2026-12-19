@@ -128,23 +128,31 @@ def refresh_odds() -> dict[str, Any]:
     if live.configured:
         try:
             result = live.fetch_events()
+            sport_status = result.get("sport_status", {})
+            verified = bool(result.get("odds_verified"))
+            status_messages = [
+                f"{sport}: {details.get('message')}"
+                for sport, details in sport_status.items()
+                if details.get("message")
+            ]
             return {
                 "events": result["events"],
                 "source": ApiSportsProvider.name,
                 "provider": ApiSportsProvider.name,
-                "status": "CONNECTED",
+                "status": "CONNECTED" if verified else "PARTIAL",
                 "live_connector_configured": True,
                 "odds_delay": "Current provider feed",
                 "supported_sports": result["supported_sports"],
                 "last_updated": result["provider_timestamp"],
                 "provider_timestamp": result["provider_timestamp"],
                 "message": (
-                    "Live football fixtures received from API-Sports"
-                    if not result.get("odds_verified")
-                    else "Odds received from API Sports for 1xBet. Odds are accepted only for 1xBet and only within the freshness limit."
-                ),
+                    "Verified 1xBet odds received from API-Sports. "
+                    if verified
+                    else "API-Sports feed refreshed; no verified 1xBet odds are currently available. "
+                ) + "; ".join(status_messages),
                 "fallback": None,
-                "verified": bool(result.get("odds_verified")),
+                "verified": verified,
+                "sport_status": sport_status,
             }
         except ApiSportsError as exc:
             return {
@@ -160,6 +168,7 @@ def refresh_odds() -> dict[str, Any]:
                 "message": str(exc),
                 "fallback": None,
                 "verified": False,
+                "sport_status": {},
             }
     return {
         "events": [],
@@ -174,6 +183,10 @@ def refresh_odds() -> dict[str, Any]:
         "message": "SPORTS_API_KEY is missing",
         "fallback": None,
         "verified": False,
+        "sport_status": {
+            "Football": {"status": "NOT_CONFIGURED", "message": "SPORTS_API_KEY is missing", "error": "SPORTS_API_KEY is missing"},
+            "Basketball": {"status": "NOT_CONFIGURED", "message": "SPORTS_API_KEY is missing", "error": "SPORTS_API_KEY is missing"},
+        },
     }
 
 
@@ -309,6 +322,7 @@ def health() -> dict[str, Any]:
         "provider_timestamp": state["provider_timestamp"],
         "message": state["message"],
         "fallback": state["fallback"],
+        "sport_status": state["sport_status"],
         "timestamp": now_iso(),
     }
 
@@ -335,6 +349,7 @@ def overview() -> dict[str, Any]:
                 "odds_delay": state["odds_delay"],
                 "provider_timestamp": state["provider_timestamp"],
                 "fallback": state["fallback"],
+                "sport_status": state["sport_status"],
             },
             "xbet": {"status": "NOT PLACED", "detail": "Odds only. Automatic bet placement remains disabled."},
             "whatsapp": {"status": "NOT CONFIGURED", "detail": "Add WhatsApp Cloud API values in environment settings"},
@@ -348,6 +363,7 @@ def overview() -> dict[str, Any]:
         "provider_timestamp": state["provider_timestamp"],
         "message": state["message"],
         "fallback": state["fallback"],
+        "sport_status": state["sport_status"],
     }
 
 @app.get("/api/events")
@@ -359,6 +375,7 @@ def events() -> dict[str, Any]:
         "provider": state["provider"],
         "status": state["status"],
         "fallback": state["fallback"],
+        "sport_status": state["sport_status"],
         "timestamp": now_iso(),
         "provider_timestamp": state["provider_timestamp"],
     }

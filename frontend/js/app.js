@@ -41,12 +41,15 @@ function renderAccumulatorCard(acc) {
 
 function renderOverview() {
   const data = state.data;
+  const sportStatus = data.sport_status || {};
+  const footballStatus = sportStatus.Football || {};
+  const basketballStatus = sportStatus.Basketball || {};
   const live = data.provider_status === 'CONNECTED' && data.odds_verified;
-  const fixtureConnected = data.provider_status === 'CONNECTED';
+  const fixtureConnected = data.provider_status === 'CONNECTED' || data.provider_status === 'PARTIAL' || data.events.length > 0;
   const loading = !data.provider_status || data.provider_status === 'LOADING';
-  const rateLimited = String(data.message || '').toLowerCase().includes('rate limit');
+  const rateLimited = [footballStatus, basketballStatus].some((status) => status.status === 'RATE_LIMITED');
   $('#provider-chip-label').textContent = live ? 'API-Sports / 1xBet' : loading ? 'Loading' : 'Not live';
-  $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : rateLimited ? 'Rate limit reached' : 'Provider unavailable';
+  $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : rateLimited ? 'Sport-specific rate limit' : 'Provider unavailable';
   $('#provider-dot').className = `status-dot ${live ? 'mint' : 'amber'}`;
   const notice = $('#provider-notice');
   if (live) {
@@ -66,13 +69,23 @@ function renderOverview() {
   const updateDate = data.integration.odds.last_updated ? new Date(data.integration.odds.last_updated) : null;
   $('#last-updated').textContent = updateDate && !Number.isNaN(updateDate.getTime()) ? updateDate.toLocaleString([], { dateStyle:'short', timeStyle:'short' }) : 'Unavailable';
   $('#health-time').textContent = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-  const oddsStatus = live ? 'Live' : loading ? 'Loading' : 'Not live';
+  const feedStatus = (sport, status) => {
+    const connected = status.status === 'CONNECTED';
+    const limited = status.status === 'RATE_LIMITED';
+    return [
+      `${sport} feed`,
+      connected ? 'Live' : limited ? 'Limited' : 'Unavailable',
+      status.message || 'API-Sports has not returned verified odds for this sport.',
+      connected ? 'mint-tag' : 'amber-tag',
+    ];
+  };
   $('#integration-list').innerHTML = [
-    ['Live odds connector', oddsStatus, live ? data.integration.odds.detail : (rateLimited ? 'API-Sports rate limit reached. Wait for the provider limit to reset.' : 'API-Sports odds are not currently verified'), live ? 'mint-tag' : 'amber-tag'],
+    feedStatus('Football', footballStatus),
+    feedStatus('Basketball', basketballStatus),
     ['1xBet account', data.integration.xbet.status, data.integration.xbet.detail, 'neutral'],
     ['WhatsApp notifications', data.integration.whatsapp.status, data.integration.whatsapp.detail, 'neutral'],
   ].map(([name,status,detail,tag]) => `<div class="integration-item"><span class="status-dot ${status==='Live'?'mint':'amber'}"></span><div><strong>${name}</strong><p>${detail}</p></div><span class="tag ${tag}">${status}</span></div>`).join('');
-  $('#event-table').innerHTML = fixtureConnected
+  $('#event-table').innerHTML = fixtureConnected && data.events.length
     ? data.events.map(event => `<article class="event-card"><div class="event-sport"><span>${event.sport.toUpperCase()}</span><span class="status-dot mint"></span></div><h4>${escapeHtml(event.home)} <span class="muted">vs</span> ${escapeHtml(event.away)}</h4><div class="competition">${escapeHtml(event.competition)}</div><div class="event-footer"><span>${escapeHtml(event.kickoff)}</span><strong>${event.markets.length} market${event.markets.length===1?'':'s'}</strong></div></article>`).join('')
     : '<div class="empty-state"><strong>No live events</strong>API-Sports has no verified 1xBet odds available.</div>';
   renderChart();
@@ -96,11 +109,12 @@ function renderDetailView(view) {
   if (view === 'predictions') { const target = $('#daily-detail'); target.innerHTML = state.data.daily ? `<div class="detail-card"><div class="detail-header"><div><span class="section-kicker">STRONGEST INDIVIDUAL OPPORTUNITY</span><h3>${escapeHtml(state.data.daily.match)}</h3><p class="detail-note">${escapeHtml(state.data.daily.reasoning)}</p></div><div class="odds-big">${fmtOdds(state.data.daily.odds)}</div></div>${predictionTable([state.data.daily])}</div>` : '<div class="empty-state"><strong>No eligible daily prediction</strong>Adjust the target band or minimum probability in Settings.</div>'; }
   if (view === 'accumulator') { const target = $('#acc-detail'); const acc = state.data.accumulator; target.innerHTML = acc ? `<div class="detail-card"><div class="detail-header"><div><span class="section-kicker">CURRENT ACCUMULATOR · MANUAL REVIEW</span><h3>${fmtOdds(acc.combined_odds)} combined odds</h3><p class="detail-note">${fmtPct(acc.combined_probability)} estimated combined probability. Refresh odds again before any external action.</p></div><button class="primary-button" id="review-slip">Review manual slip</button></div>${predictionTable(acc.selections)}</div>` : '<div class="empty-state"><strong>No accumulator available</strong>Unique selections do not reach the configured target.</div>'; $('#review-slip')?.addEventListener('click', () => openPredictionChoice('accumulator')); }
   if (['football','basketball'].includes(view)) {
-    if (state.data.provider_status !== 'CONNECTED') {
+    const sport = view[0].toUpperCase()+view.slice(1);
+    const sportState = (state.data.sport_status || {})[sport] || {};
+    const events = state.data.events.filter(event => event.sport === sport);
+    if (!events.length && sportState.status !== 'CONNECTED') {
       $(`#${view}-detail`).innerHTML = '<div class="empty-state"><strong>No live odds available</strong>API-Sports returned no verified 1xBet markets.</div>';
     } else {
-      const sport = view[0].toUpperCase()+view.slice(1);
-      const events = state.data.events.filter(event => event.sport === sport);
       const flat = events.flatMap(event => event.markets.map(market => ({...market, match:`${event.home} vs ${event.away}`, sport:event.sport, competition:event.competition, odds_source:'API-Sports / 1xBet', odds_verified:true, provider_timestamp:market.provider_timestamp||event.last_updated, price_changed_at:market.changed_at})));
       $(`#${view}-detail`).innerHTML = flat.length ? predictionTable(flat) : '<div class="empty-state"><strong>No current odds for this sport</strong>API-Sports returned no eligible 1xBet markets.</div>';
     }
@@ -231,6 +245,7 @@ document.addEventListener('click', (event) => {
   if (item) navigate(item.dataset.view);
 });
 $('#mobile-menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+$('#sidebar-close').addEventListener('click', () => $('#sidebar').classList.remove('open'));
 $('#refresh-btn').addEventListener('click', refresh); $('#overview-refresh').addEventListener('click', refresh);
 $('#settings-form').addEventListener('submit', saveSettings);
 $('#save-daily').addEventListener('click', () => openPredictionChoice('daily'));
