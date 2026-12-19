@@ -35,7 +35,7 @@
       </nav>
       <div class="sidebar-bottom">
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
-        <div class="sidebar-footnote"><span class="status-dot mint"></span><span>API HEALTHY</span><span class="mono" id="health-time">—</span></div>
+        <div class="sidebar-footnote"><span class="status-dot amber" id="api-health-dot"></span><span id="api-health-label">CHECKING API</span><span class="mono" id="health-time">—</span></div>
       </div>
     </aside>
 
@@ -51,13 +51,18 @@
       </header>
 
       <div class="content-wrap">
+        <div id="backend-notice" role="status" hidden>
+          <div class="notice-banner"><div class="notice-icon" aria-hidden="true">i</div><div><strong>Dashboard API unavailable.</strong><span>Live odds, predictions, saving and exports require a connection to the backend.</span></div></div>
+        </div>
         <section class="view active" id="view-overview">
           <div class="page-heading">
             <div><div class="eyebrow">FRIDAY · 18 DEC 2026 <span class="live-pill"><span class="pulse"></span>LIVE WORKSPACE</span></div><h1>Today’s strongest <em>verified</em> edge.</h1><p class="lede">Signal from your configured markets, always tied to a timestamp and source.</p></div>
             <button class="primary-button" id="overview-refresh"><span>↻</span> Refresh odds</button>
           </div>
 
-          <div class="notice-banner" id="provider-notice"><div class="notice-icon">i</div><div><strong>Loading provider status.</strong><span>Predictions remain unavailable until current API-Sports odds are verified.</span></div><button class="text-button" data-view="settings">Review settings →</button></div>
+          <div id="provider-notice-container">
+            <div class="notice-banner" id="provider-notice"><div class="notice-icon">i</div><div><strong>Loading provider status.</strong><span>Predictions remain unavailable until current API-Sports odds are verified.</span></div><button class="text-button" data-view="settings">Review settings →</button></div>
+          </div>
 
           <div class="hero-grid">
             <article class="signal-card">
