@@ -1,0 +1,15 @@
+.brand-mark {
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  letter-spacing: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.brand-mark img {
+  width: 34px;
+  height: 34px;
+  display: block;
+  object-fit: contain;
+}

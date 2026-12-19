@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Sports Predictor — transparent sports analytics dashboard" />
+  <title>AI Sports Predictor</title>
+  <link rel="icon" type="image/png" href="/assets/images/brand-logo.png?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=3" />
+  <link rel="stylesheet" href="/css/brand-logo.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><img src="/assets/images/brand-logo.png" alt="AI Sports Predictor" /></div>
+        <div><div class="brand-name">AI SPORTS</div><div class="brand-sub">PREDICTOR</div></div>
+      </div>
+      <div class="provider-chip"><span class="status-dot amber" id="provider-dot"></span><span id="provider-chip-label">Loading</span><span class="mono" id="provider-delay">Checking feed</span></div>
+      <nav class="nav-list" aria-label="Primary navigation">
+        <div class="nav-label">WORKSPACE</div>
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span>Overview</button>
+        <button class="nav-item" data-view="predictions"><span class="nav-icon">↗</span>Daily predictions</button>
+        <button class="nav-item" data-view="accumulator"><span class="nav-icon">⧉</span>Accumulator</button>
+        <div class="nav-label">ANALYSIS</div>
+        <button class="nav-item" data-view="football"><span class="sport-badge football">F</span>Football</button>
+        <button class="nav-item" data-view="basketball"><span class="sport-badge basketball">B</span>Basketball</button>
+        <div class="nav-label">REVIEW</div>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>Betting history</button>
+        <button class="nav-item" data-view="performance"><span class="nav-icon">⌁</span>Performance</button>
+        <button class="nav-item" data-view="model"><span class="nav-icon">✦</span>AI model</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+        <div class="sidebar-footnote"><span class="status-dot mint"></span><span>API HEALTHY</span><span class="mono" id="health-time">—</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span class="muted">Workspace</span><span>/</span><strong id="page-title">Overview</strong></div>
+        <div class="top-actions">
+          <div class="updated"><span class="status-dot blue"></span><span>ODDS UPDATED</span><strong id="last-updated">—</strong></div>
+          <button class="icon-button" id="refresh-btn" title="Refresh odds">↻</button>
+          <button class="avatar">TG</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="view-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow">FRIDAY · 18 DEC 2026 <span class="live-pill"><span class="pulse"></span>LIVE WORKSPACE</span></div><h1>Today’s strongest <em>verified</em> edge.</h1><p class="lede">Signal from your configured markets, always tied to a timestamp and source.</p></div>
+            <button class="primary-button" id="overview-refresh"><span>↻</span> Refresh odds</button>
+          </div>
+
+          <div class="notice-banner" id="provider-notice"><div class="notice-icon">i</div><div><strong>Loading provider status.</strong><span>Predictions remain unavailable until current API-Sports odds are verified.</span></div><button class="text-button" data-view="settings">Review settings →</button></div>
+
+          <div class="hero-grid">
+            <article class="signal-card">
+              <div class="card-top"><span class="section-kicker">DAILY SURE ODDS</span><span class="tag neutral">TARGET <span id="daily-target">2.80</span></span></div>
+              <div id="daily-card-content" class="signal-content"></div>
+              <div class="card-footer"><span class="source-note"><span class="status-dot amber"></span><span id="daily-source">API-Sports / 1xBet</span></span><button class="ghost-button" data-view="predictions">View analysis <span>↗</span></button></div>
+            </article>
+            <article class="accumulator-card">
+              <div class="card-top"><span class="section-kicker">ACCUMULATOR</span><span class="tag blue-tag">TARGET <span id="acc-target">6.75</span></span></div>
+              <div id="acc-card-content" class="acc-content"></div>
+              <div class="card-footer"><span class="source-note"><span class="status-dot amber"></span>Manual review only</span><button class="ghost-button" data-view="accumulator">Open slip <span>↗</span></button></div>
+            </article>
+          </div>
+
+          <div class="section-row"><div><span class="section-kicker">MODEL SNAPSHOT</span><h2>Signal, context, provenance.</h2></div><span class="field-note">LAST 30 DAYS <span>·</span> UNRESOLVED EXCLUDED</span></div>
+          <div class="stats-grid">
+            <div class="metric-card"><span class="metric-label">TOTAL PREDICTIONS</span><strong id="stat-total">0</strong><span class="metric-meta neutral-text">Append-only record</span></div>
+            <div class="metric-card"><span class="metric-label">PREDICTION ACCURACY</span><strong id="stat-accuracy">—</strong><span class="metric-meta green-text">Resolved only</span></div>
+            <div class="metric-card"><span class="metric-label">AVERAGE ODDS</span><strong id="stat-average">—</strong><span class="metric-meta blue-text">Historical sample</span></div>
+            <div class="metric-card"><span class="metric-label">MODEL STATUS</span><strong class="small-value" id="stat-model">NOT TRAINED</strong><span class="metric-meta amber-text">Dataset required</span></div>
+          </div>
+
+          <div class="lower-grid">
+            <article class="panel performance-panel"><div class="panel-heading"><div><span class="section-kicker">PERFORMANCE TRACE</span><h3>Prediction accuracy</h3></div><span class="tag neutral">RESOLVED ONLY</span></div><div class="chart-wrap"><canvas id="performance-chart"></canvas><div class="chart-empty">No resolved match outcomes yet.<br><small>Accuracy will appear after outcomes are recorded.</small></div></div></article>
+            <article class="panel activity-panel"><div class="panel-heading"><div><span class="section-kicker">LIVE PIPELINE</span><h3>Integration status</h3></div><span class="status-label"><span class="status-dot mint"></span>HEALTHY</span></div><div id="integration-list" class="integration-list"></div></article>
+          </div>
+
+          <div class="section-row upcoming-row"><div><span class="section-kicker">UPCOMING EVENTS</span><h2>Eligible match board.</h2></div><button class="ghost-button" data-view="football">Open analysis <span>↗</span></button></div>
+          <div id="event-table" class="event-table"></div>
+        </section>
+
+        <section class="view" id="view-predictions"><div class="page-heading compact"><div><div class="eyebrow">PREDICTION MODE A</div><h1>Daily predictions</h1><p class="lede">One strongest individual opportunity, selected inside your target band.</p></div><button class="primary-button" id="save-daily">Save prediction</button></div><div id="daily-detail"></div></section>
+        <section class="view" id="view-accumulator"><div class="page-heading compact"><div><div class="eyebrow">PREDICTION MODE B</div><h1>Accumulator</h1><p class="lede">Multiple unique matches, combined from current provider-feed odds.</p></div><button class="primary-button" id="save-acc">Save accumulator</button></div><div id="acc-detail"></div></section>
+        <section class="view" id="view-football"><div class="page-heading compact"><div><div class="eyebrow">SPORT ANALYSIS · FOOTBALL</div><h1>Football signal board</h1><p class="lede">WIN, DRAW, BTTS and goal lines where the feed makes them available.</p></div></div><div id="football-detail"></div></section>
+        <section class="view" id="view-basketball"><div class="page-heading compact"><div><div class="eyebrow">SPORT ANALYSIS · BASKETBALL</div><h1>Basketball signal board</h1><p class="lede">Winner markets only, evaluated against sport-specific context.</p></div></div><div id="basketball-detail"></div></section>
+        <section class="view" id="view-history"><div class="page-heading compact"><div><div class="eyebrow">REVIEW</div><h1>Betting history</h1><p class="lede">Every generated record remains append-only and exportable.</p></div><button class="secondary-button" data-export="history">Download CSV</button></div><div id="history-detail"></div></section>
+        <section class="view" id="view-performance"><div class="page-heading compact"><div><div class="eyebrow">REVIEW</div><h1>Prediction performance</h1><p class="lede">Unresolved matches are excluded from all accuracy calculations.</p></div><button class="secondary-button" data-export="performance">Download CSV</button></div><div id="performance-detail"></div></section>
+        <section class="view" id="view-model"><div class="page-heading compact"><div><div class="eyebrow">MODEL CONTROL</div><h1>AI model status</h1><p class="lede">Honest telemetry for training, calibration and evaluation readiness.</p></div><button class="secondary-button" id="retrain-btn">Check training readiness</button></div><div id="model-detail"></div></section>
+        <section class="view" id="view-settings"><div class="page-heading compact"><div><div class="eyebrow">WORKSPACE CONFIGURATION</div><h1>Settings</h1><p class="lede">Shape the signal you want to receive. Changes persist to CSV.</p></div><span class="save-state" id="save-state">All changes saved</span></div><div class="settings-layout"><form class="settings-form" id="settings-form"><div class="settings-section"><div class="settings-heading"><span class="section-kicker">PREDICTION PREFERENCES</span><span class="field-note">PERSISTED</span></div><label>Preferred mode<select name="preferred_mode"><option>DAILY SURE ODDS</option><option>ACCUMULATOR</option></select></label><div class="field-pair"><label>Daily target odds<input type="number" name="daily_target_odds" step="0.01" min="1.01" /></label><label>Accumulator target odds<input type="number" name="accumulator_target_odds" step="0.01" min="3.50" max="6.75" /></label></div></div><div class="settings-section"><div class="settings-heading"><span class="section-kicker">SUPPORTED SPORTS</span><span class="field-note">MODEL PIPELINES</span></div>        <div class="check-grid"><label class="check-item"><input type="checkbox" name="sport" value="Football" checked /><span>Football</span></label><label class="check-item"><input type="checkbox" name="sport" value="Basketball" checked /><span>Basketball</span></label></div></div><div class="settings-section"><div class="settings-heading"><span class="section-kicker">NOTIFICATIONS</span><span class="field-note">MON–FRI · 09:00 DEFAULT</span></div><div class="integration-setting"><div><strong>WhatsApp Cloud API</strong><p>Not configured. Add credentials through a secure environment integration to enable sending.</p></div><span class="tag amber-tag">NOT CONFIGURED</span></div><div class="field-pair"><label>Notification time<input type="time" value="09:00" disabled /></label><label>Days<input type="text" value="Monday–Friday" disabled /></label></div></div>                <div class="settings-section"><div class="settings-heading"><span class="section-kicker">ODDS PROVIDER</span><span class="field-note">AUTHORIZATION REQUIRED</span></div><div class="integration-setting" id="provider-settings-card"><div><strong>API-Sports / 1xBet</strong><p>Odds provider status is Loading.</p></div><span class="tag neutral">Loading</span></div></div><button class="primary-button" type="submit">Save preferences</button></form><aside class="settings-aside"><div class="aside-card"><span class="section-kicker">DATA SAFETY</span><h3>No passwords in CSV.</h3><p>Preferences, odds provenance and prediction outcomes are recorded. Credentials and tokens never enter the CSV storage layer.</p><div class="safety-line"><span class="status-dot mint"></span>CSV storage healthy</div></div><div class="aside-card"><span class="section-kicker">EXPORTS</span><h3>Take your records with you.</h3><p>Download prediction, odds, history, performance and settings files from the workspace.</p><div class="export-list"><button data-export="daily">Daily predictions.csv <span>↓</span></button><button data-export="accumulator">Accumulator predictions.csv <span>↓</span></button><button data-export="odds">Odds history.csv <span>↓</span></button></div></div></aside></div></section>
+      </div>
+    </main>
+  </div>
+  <dialog id="bet-confirm-dialog" class="bet-confirm-dialog">
+    <div id="bet-confirm-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/app.js?v=3"></script>
+</body>
+</html>
