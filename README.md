@@ -38,10 +38,6 @@ python run.py
 
 Open `http://localhost:3000`.
 
-## Netlify preview
-
-Netlify publishes the static dashboard from `frontend/`. The Python/FastAPI backend is separate and is not deployed by the static site configuration. Without a backend serving `/api/*`, the dashboard opens but reports that live odds, predictions, saves and exports are unavailable.
-
 ## Test
 
 ```bash
