@@ -77,6 +77,64 @@ def test_basketball_win_only_and_tennis_not_supported():
     assert "Tennis" not in {"Football", "Basketball"}
 
 
+def test_basketball_survives_football_rate_limit_and_keeps_win_market():
+    kickoff = iso(datetime.now(timezone.utc) + timedelta(hours=2))
+    updated = iso(datetime.now(timezone.utc) - timedelta(minutes=1))
+
+    def handler(request):
+        if request.url.host == "football.test":
+            return httpx.Response(429, json={"errors": ["rate limit"]})
+        if request.url.path == "/games":
+            return httpx.Response(200, json={"response": [{
+                "game": {"id": 42, "date": kickoff, "status": {"long": "Not Started"}},
+                "teams": {"home": {"name": "Home Hoops"}, "away": {"name": "Away Hoops"}},
+                "league": {"name": "Test League"},
+            }]})
+        if request.url.path == "/odds":
+            return httpx.Response(200, json={"response": [{
+                "update": updated,
+                "bookmakers": [{"name": "1xBet", "bets": [{
+                    "name": "Winner",
+                    "values": [{"value": "Home Hoops", "odd": "1.91"}, {"value": "Away Hoops", "odd": "2.05"}],
+                }]}],
+            }]})
+        return httpx.Response(404, json={"errors": ["not found"]})
+
+    provider = ApiSportsProvider(
+        api_key="test-key",
+        football_base_url="https://football.test",
+        basketball_base_url="https://basketball.test",
+        client=mock_client(handler),
+    )
+    result = provider.fetch_events()
+
+    assert result["sport_status"]["Football"]["status"] == "RATE_LIMITED"
+    assert result["sport_status"]["Basketball"]["status"] == "CONNECTED"
+    assert result["odds_verified"] is True
+    assert len(result["events"]) == 1
+    assert result["events"][0]["sport"] == "Basketball"
+    assert {market["market"] for market in result["events"][0]["markets"]} == {"WIN"}
+
+
+def test_empty_basketball_response_is_independent_from_football_error():
+    def handler(request):
+        if request.url.host == "football.test":
+            return httpx.Response(429, json={"errors": ["rate limit"]})
+        return httpx.Response(200, json={"response": []})
+
+    provider = ApiSportsProvider(
+        api_key="test-key",
+        football_base_url="https://football.test",
+        basketball_base_url="https://basketball.test",
+        client=mock_client(handler),
+    )
+    result = provider.fetch_events()
+
+    assert result["events"] == []
+    assert result["sport_status"]["Football"]["status"] == "RATE_LIMITED"
+    assert result["sport_status"]["Basketball"]["status"] == "NO_GAMES"
+
+
 def test_no_fake_odds():
     provider = ApiSportsProvider(api_key="test-key")
     assert provider._football_odds(None) == []

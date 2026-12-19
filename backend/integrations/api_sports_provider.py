@@ -117,47 +117,81 @@ class ApiSportsProvider:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         events: list[dict[str, Any]] = []
         supported_sports: list[str] = []
+        sport_status: dict[str, dict[str, Any]] = {}
         last_updated: str | None = None
 
-        football_payload = self._get(
-            self.football_base_url,
-            "/fixtures",
-            {"date": today},
-        )
+        def error_status(exc: ApiSportsError) -> dict[str, Any]:
+            message = str(exc)
+            return {
+                "status": "RATE_LIMITED" if "rate limit" in message.lower() else "ERROR",
+                "message": message,
+                "error": message,
+            }
+
+        successful_requests = 0
         try:
-            live_football_payload = self._get(
+            football_payload = self._get(
                 self.football_base_url,
                 "/fixtures",
-                {"live": "all"},
+                {"date": today},
             )
-            live_rows = live_football_payload.get("response")
-            if isinstance(live_rows, list) and live_rows:
-                football_payload = {
-                    "response": [
-                        *(
-                            football_payload.get("response", [])
-                            if isinstance(football_payload.get("response"), list)
-                            else []
-                        ),
-                        *live_rows,
-                    ]
+            successful_requests += 1
+            try:
+                live_football_payload = self._get(
+                    self.football_base_url,
+                    "/fixtures",
+                    {"live": "all"},
+                )
+                live_rows = live_football_payload.get("response")
+                if isinstance(live_rows, list) and live_rows:
+                    football_payload = {
+                        "response": [
+                            *(
+                                football_payload.get("response", [])
+                                if isinstance(football_payload.get("response"), list)
+                                else []
+                            ),
+                            *live_rows,
+                        ]
+                    }
+            except ApiSportsError:
+                pass
+            football_rows = football_payload.get("response")
+            if isinstance(football_rows, list):
+                supported_sports.append("Football")
+                football_events = self._parse_football(football_payload)
+                events.extend(football_events)
+                sport_status["Football"] = {
+                    "status": "CONNECTED" if football_events else ("NO_GAMES" if not football_rows else "NO_ODDS"),
+                    "message": "Football odds connected" if football_events else "No verified football 1xBet odds were returned",
+                    "error": None,
                 }
-        except ApiSportsError:
-            pass
-        football_supported = isinstance(football_payload.get("response"), list)
-        if football_supported:
-            supported_sports.append("Football")
-            events.extend(self._parse_football(football_payload))
+        except ApiSportsError as exc:
+            sport_status["Football"] = error_status(exc)
 
-        basketball_payload = self._get(
-            self.basketball_base_url,
-            "/games",
-            {"date": today},
-        )
-        basketball_supported = isinstance(basketball_payload.get("response"), list)
-        if basketball_supported:
-            supported_sports.append("Basketball")
-            events.extend(self._parse_basketball(basketball_payload))
+        try:
+            basketball_payload = self._get(
+                self.basketball_base_url,
+                "/games",
+                {"date": today},
+            )
+            successful_requests += 1
+            basketball_rows = basketball_payload.get("response")
+            if isinstance(basketball_rows, list):
+                supported_sports.append("Basketball")
+                basketball_events = self._parse_basketball(basketball_payload)
+                events.extend(basketball_events)
+                sport_status["Basketball"] = {
+                    "status": "CONNECTED" if basketball_events else ("NO_GAMES" if not basketball_rows else "NO_ODDS"),
+                    "message": "Basketball WIN odds connected" if basketball_events else "No verified basketball WIN odds were returned",
+                    "error": None,
+                }
+        except ApiSportsError as exc:
+            sport_status["Basketball"] = error_status(exc)
+
+        if successful_requests == 0:
+            messages = [status["message"] for status in sport_status.values() if status.get("message")]
+            raise ApiSportsError("; ".join(messages) or "API-Sports requests failed")
 
         for event in events:
             candidate = event.get("odds_timestamp") or event.get("data_timestamp") or event.get("last_updated")
@@ -165,8 +199,6 @@ class ApiSportsProvider:
                 if last_updated is None or parse_timestamp(candidate) > parse_timestamp(last_updated):
                     last_updated = candidate
 
-        if not events:
-            raise ApiSportsError("API-Sports returned no usable verified 1xBet odds")
         odds_verified = any(
             bool(event.get("markets"))
             for event in events
@@ -178,6 +210,7 @@ class ApiSportsProvider:
         return {
             "events": events,
             "supported_sports": supported_sports,
+            "sport_status": sport_status,
             "provider_timestamp": last_updated if odds_verified else None,
             "source": self.name,
             "odds_verified": odds_verified,
