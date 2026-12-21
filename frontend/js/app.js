@@ -47,7 +47,8 @@ function renderOverview() {
   const live = data.provider_status === 'CONNECTED' && data.odds_verified;
   const fixtureConnected = data.provider_status === 'CONNECTED' || data.provider_status === 'PARTIAL' || data.events.length > 0;
   const loading = !data.provider_status || data.provider_status === 'LOADING';
-  const rateLimited = [footballStatus, basketballStatus, sportStatus.Tennis || {}].some((status) => status.status === 'RATE_LIMITED');
+  const quotaLimited = /rate limit|request limit|quota/i.test(String(data.message || ''));
+  const rateLimited = quotaLimited || [footballStatus, basketballStatus, sportStatus.Tennis || {}].some((status) => status.status === 'RATE_LIMITED');
   $('#provider-chip-label').textContent = live ? `${data.provider || 'Provider'} / 1xBet` : loading ? 'Loading' : 'Not live';
   $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : rateLimited ? 'Sport-specific rate limit' : 'Provider unavailable';
   $('#provider-dot').className = `status-dot ${live ? 'mint' : 'amber'}`;
@@ -59,7 +60,7 @@ function renderOverview() {
   } else if (fixtureConnected) {
     notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Provider fixtures connected.</strong><span>${escapeHtml(data.message)}. Odds are not currently verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else {
-    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Not live.</strong><span>provider odds are not currently verified. No prediction or bet slip can use these odds.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
+    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>${escapeHtml(data.provider || 'OddsPapi')} is not live.</strong><span>${escapeHtml(data.message || 'The current provider odds are not currently verified. No prediction or bet slip can use these odds.')}</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   }
   renderDailyCard(data.daily); renderAccumulatorCard(data.accumulator);
   $('#stat-total').textContent = data.stats.total_predictions;
@@ -137,17 +138,27 @@ function populateSettings(settings) {
   if (!card || !state.data) return;
   const live = state.data.provider_status === 'CONNECTED' && state.data.odds_verified;
   const loading = !state.data.provider_status || state.data.provider_status === 'LOADING';
-  const rateLimited = String(state.data.message || '').toLowerCase().includes('rate limit');
+  const rateLimited = /rate limit|request limit|quota/i.test(String(state.data.message || ''));
   card.innerHTML = live
     ? `<div><strong>Provider connected</strong><p>Provider / 1xBet · Verified odds.<br>Latest provider timestamp: ${escapeHtml(state.data.provider_timestamp || 'Unavailable')}</p></div><span class="tag mint-tag">Connected</span>`
     : loading
       ? `<div><strong>Loading</strong><p>Checking provider status.</p></div><span class="tag neutral">Loading</span>`
       : rateLimited
-      ? `<div><strong>Provider rate limit reached</strong><p>Wait until the provider request limit resets. No odds or predictions are displayed.</p></div><span class="tag amber-tag">Rate limit</span>`
-      : `<div><strong>Provider not live</strong><p>${escapeHtml(state.data.message || 'provider odds are not currently verified.')}</p></div><span class="tag amber-tag">Not live</span>`;
+      ? `<div><strong>OddsPapi monthly quota reached</strong><p>${escapeHtml(state.data.message || 'Wait for the monthly quota to reset or upgrade the plan. No odds or predictions are displayed.')}</p></div><span class="tag amber-tag">Quota reached</span>`
+      : `<div><strong>${escapeHtml(state.data.provider || 'OddsPapi')} not live</strong><p>${escapeHtml(state.data.message || 'Current provider odds are not currently verified.')}</p></div><span class="tag amber-tag">Not live</span>`;
 }
 async function load() { try { state.data = await api('/api/overview'); renderOverview(); } catch (error) { showToast(error.message); } }
-async function refresh() { showToast('Refreshing provider feed…'); await load(); showToast(state.data?.provider_status === 'CONNECTED' ? 'provider odds refreshed.' : 'provider odds are not live.'); }
+async function refresh() {
+  showToast('Refreshing OddsPapi feed…');
+  try {
+    await api('/api/refresh', {method: 'POST'});
+    await load();
+    const provider = state.data?.provider || 'OddsPapi';
+    showToast(state.data?.provider_status === 'CONNECTED' ? `${provider} odds refreshed.` : `${provider} odds are not live.`);
+  } catch (error) {
+    showToast(`Failed to refresh ${state.data?.provider || 'OddsPapi'}: ${error.message}`);
+  }
+}
 async function saveSettings(event) {
   event.preventDefault();
   const form = event.currentTarget;

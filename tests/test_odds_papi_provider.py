@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
 import httpx
+import pytest
 
 from backend.integrations.odds_papi_provider import OddsPapiProvider
+from backend.integrations.odds_provider import SportsProviderError
 
 
 def iso(dt):
@@ -14,6 +16,8 @@ def test_odds_papi_normalizes_fixture_and_1xbet_markets():
     updated = iso(datetime.now(timezone.utc) - timedelta(minutes=1))
 
     def handler(request):
+        if request.url.path.endswith('/account'):
+            return httpx.Response(200, json={"subscriptions": [{"is_active": True, "request_limit": 250, "request_count": 1}]})
         if request.url.path.endswith('/fixtures'):
             return httpx.Response(200, json={"fixtures": [{
                 "fixtureId": "fx-1", "sportName": "Tennis", "startTime": kickoff,
@@ -35,6 +39,32 @@ def test_odds_papi_normalizes_fixture_and_1xbet_markets():
 def test_odds_papi_missing_key_is_explicit():
     provider = OddsPapiProvider(api_key='')
     assert provider.configured is False
+
+
+def test_odds_papi_reports_exhausted_monthly_quota():
+    def handler(request):
+        if request.url.path.endswith('/account'):
+            return httpx.Response(200, json={"subscriptions": [{"is_active": True, "request_limit": 250, "request_count": 251}]})
+        return httpx.Response(500, json={"error": "fixtures should not be requested"})
+
+    provider = OddsPapiProvider(api_key='test-key', client=httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(SportsProviderError, match='monthly request limit reached'):
+        provider.fetch_events()
+
+
+def test_odds_papi_uses_valid_iso_fixture_window():
+    def handler(request):
+        if request.url.path.endswith('/account'):
+            return httpx.Response(200, json={"subscriptions": [{"is_active": True, "request_limit": 250, "request_count": 1}]})
+        assert request.url.params["from"].endswith("Z")
+        assert request.url.params["to"].endswith("Z")
+        assert request.url.params["hasOdds"] == "true"
+        assert request.url.params["bookmakers"] == "1xbet"
+        return httpx.Response(200, json={"fixtures": []})
+
+    provider = OddsPapiProvider(api_key='test-key', client=httpx.Client(transport=httpx.MockTransport(handler)))
+    result = provider.fetch_events()
+    assert result["events"] == []
 
 
 def test_odds_papi_classifies_live_status_id():

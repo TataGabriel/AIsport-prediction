@@ -245,9 +245,35 @@ class OddsPapiProvider:
         if not self.configured:
             raise SportsProviderError("ODDSPAPI_KEY is missing")
         now = datetime.now(timezone.utc)
-        # OddsPapi can return an incomplete subset for a same-day from/to
-        # request. Query a small rolling window and select by actual kickoff.
-        fixtures_payload = self._get("/fixtures", {"from": (now - timedelta(days=1)).strftime("%Y-%m-%d"), "to": (now + timedelta(days=3)).strftime("%Y-%m-%d")})
+        try:
+            account = self._get("/account")
+        except SportsProviderError:
+            account = None
+        if isinstance(account, dict):
+            for subscription in account.get("subscriptions", []) if isinstance(account.get("subscriptions"), list) else []:
+                if not isinstance(subscription, dict) or not subscription.get("is_active"):
+                    continue
+                limit = subscription.get("request_limit")
+                used = subscription.get("request_count")
+                try:
+                    limit_value = int(limit)
+                    used_value = int(used)
+                except (TypeError, ValueError):
+                    continue
+                if limit_value > 0 and used_value >= limit_value:
+                    raise SportsProviderError(
+                        f"OddsPapi monthly request limit reached ({used_value}/{limit_value}). "
+                        "Wait for the monthly quota to reset or upgrade the plan."
+                    )
+        # OddsPapi requires ISO 8601 timestamps and a range under 48 hours
+        # when only from/to are supplied. Select live and upcoming fixtures
+        # by their actual kickoff and status after the response is returned.
+        from_time = (now - timedelta(hours=1)).isoformat(timespec="seconds").replace("+00:00", "Z")
+        to_time = (now + timedelta(hours=47)).isoformat(timespec="seconds").replace("+00:00", "Z")
+        fixtures_payload = self._get(
+            "/fixtures",
+            {"from": from_time, "to": to_time, "hasOdds": "true", "bookmakers": "1xbet"},
+        )
         fixtures = self._rows(fixtures_payload, "fixtures", "data", "response")
         events: list[dict[str, Any]] = []
         sport_status = {sport: {"status": "NO_GAMES", "message": "No fixtures returned"} for sport in self.supported_sports}

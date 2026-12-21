@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import os
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -139,24 +140,45 @@ def sports_provider():
     raise SportsProviderError(f"Unsupported SPORTS_API_PROVIDER: {provider}")
 
 
+_odds_cache: dict[str, Any] = {"expires_at": 0.0, "state": None}
+
+
 def refresh_odds() -> dict[str, Any]:
+    cache_ttl = float(os.getenv("SPORTS_API_CACHE_SECONDS", "30"))
+    now = time.monotonic()
+    if _odds_cache["state"] is not None and now < float(_odds_cache["expires_at"]):
+        return dict(_odds_cache["state"])
+
     try:
         live = sports_provider()
     except SportsProviderError as exc:
-        return {"events": [], "source": "Unknown", "provider": "Unknown", "status": "ERROR", "live_connector_configured": False, "odds_delay": "Unavailable", "supported_sports": ["Football", "Basketball", "Tennis"], "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+        provider_name = "OddsPapi" if os.getenv("SPORTS_API_PROVIDER", "odds-papi").strip().lower() in {"odds-papi", "oddspapi"} else "API-Sports"
+        state = {"events": [], "source": provider_name, "provider": provider_name, "status": "ERROR", "live_connector_configured": False, "odds_delay": "Unavailable", "supported_sports": ["Football", "Basketball", "Tennis"], "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["state"] = state
+        return dict(state)
     configured = bool(getattr(live, "configured", False))
     if not configured:
         supported = list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"]))
         message = f"{live.name} API key is missing"
-        return {"events": [], "source": live.name, "provider": live.name, "status": "NOT CONFIGURED", "live_connector_configured": False, "odds_delay": "Not applicable", "supported_sports": supported, "last_updated": None, "provider_timestamp": None, "message": message, "fallback": None, "verified": False, "sport_status": {sport: {"status": "NOT_CONFIGURED", "message": message, "error": message} for sport in supported}}
+        state = {"events": [], "source": live.name, "provider": live.name, "status": "NOT CONFIGURED", "live_connector_configured": False, "odds_delay": "Not applicable", "supported_sports": supported, "last_updated": None, "provider_timestamp": None, "message": message, "fallback": None, "verified": False, "sport_status": {sport: {"status": "NOT_CONFIGURED", "message": message, "error": message} for sport in supported}}
+        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["state"] = state
+        return dict(state)
     try:
         result = live.fetch_events()
         sport_status = result.get("sport_status", {})
         verified = bool(result.get("odds_verified"))
         status_messages = [f"{sport}: {details.get('message')}" for sport, details in sport_status.items() if details.get("message")]
-        return {"events": result.get("events", []), "source": result.get("source", live.name), "provider": live.name, "status": "CONNECTED" if verified else "PARTIAL", "live_connector_configured": True, "odds_delay": "Current provider feed", "supported_sports": result.get("supported_sports", []), "last_updated": result.get("provider_timestamp"), "provider_timestamp": result.get("provider_timestamp"), "message": (f"Verified 1xBet odds received from {live.name}. " if verified else f"{live.name} feed refreshed; no verified 1xBet odds are currently available. ") + "; ".join(status_messages), "fallback": None, "verified": verified, "sport_status": sport_status, "limitations": result.get("limitations", [])}
+        state = {"events": result.get("events", []), "source": result.get("source", live.name), "provider": live.name, "status": "CONNECTED" if verified else "PARTIAL", "live_connector_configured": True, "odds_delay": "Current provider feed", "supported_sports": result.get("supported_sports", []), "last_updated": result.get("provider_timestamp"), "provider_timestamp": result.get("provider_timestamp"), "message": (f"Verified 1xBet odds received from {live.name}. " if verified else f"{live.name} feed refreshed; no verified 1xBet odds are currently available. ") + "; ".join(status_messages), "fallback": None, "verified": verified, "sport_status": sport_status, "limitations": result.get("limitations", [])}
+        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["state"] = state
+        return dict(state)
     except (SportsProviderError, ApiSportsError) as exc:
-        return {"events": [], "source": live.name, "provider": live.name, "status": "ERROR", "live_connector_configured": True, "odds_delay": "Unavailable", "supported_sports": list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"])), "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+        state = {"events": [], "source": live.name, "provider": live.name, "status": "ERROR", "live_connector_configured": True, "odds_delay": "Unavailable", "supported_sports": list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"])), "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["state"] = state
+        return dict(state)
 
 
 provider_state: dict[str, Any] = {"source": "Not checked", "provider": "Not checked", "status": "LOADING", "verified": False, "events": [], "supported_sports": ["Football", "Basketball", "Tennis"], "sport_status": {}}
@@ -295,6 +317,12 @@ def health() -> dict[str, Any]:
         "sport_status": state["sport_status"],
         "timestamp": now_iso(),
     }
+
+@app.post("/api/refresh")
+def refresh_provider() -> dict[str, Any]:
+    _odds_cache["expires_at"] = 0.0
+    _odds_cache["state"] = None
+    return refresh_odds()
 
 @app.get("/api/overview")
 def overview() -> dict[str, Any]:
