@@ -33,9 +33,13 @@ class OddsPapiProvider:
         timeout_seconds: float = 10,
         max_age_seconds: int = 600,
         client: httpx.Client | None = None,
-        max_fixtures: int = 20,
+        max_fixtures: int = 2,
         display_timezone: str | None = None,
+        sports: str | None = None,
     ) -> None:
+        # Each sport costs extra requests, so only fetch the ones asked for.
+        requested = {name.strip().lower() for name in (sports or os.getenv("SPORTS_API_SPORTS", "football")).split(",")}
+        self.supported_sports = tuple(s for s in type(self).supported_sports if s.lower() in requested) or ("Football",)
         self.api_key = api_key if api_key is not None else os.getenv("ODDSPAPI_KEY", "")
         self.base_url = (base_url or os.getenv("ODDSPAPI_BASE_URL", "https://api.oddspapi.io/v4")).rstrip("/")
         self.timeout_seconds = timeout_seconds

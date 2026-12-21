@@ -134,7 +134,7 @@ def sports_provider():
             base_url=os.getenv("ODDSPAPI_BASE_URL", "https://api.oddspapi.io/v4"),
             timeout_seconds=timeout,
             max_age_seconds=max_age,
-            max_fixtures=int(os.getenv("SPORTS_API_MAX_FIXTURES", "20")),
+            max_fixtures=int(os.getenv("SPORTS_API_MAX_FIXTURES", "2")),
             display_timezone=os.getenv("SPORTS_TIMEZONE", "Africa/Douala"),
         )
     raise SportsProviderError(f"Unsupported SPORTS_API_PROVIDER: {provider}")
@@ -143,10 +143,11 @@ def sports_provider():
 _odds_cache: dict[str, Any] = {"expires_at": 0.0, "state": None}
 
 
-def refresh_odds() -> dict[str, Any]:
-    cache_ttl = float(os.getenv("SPORTS_API_CACHE_SECONDS", "30"))
+def refresh_odds(force: bool = False) -> dict[str, Any]:
+    cache_ttl = float(os.getenv("SPORTS_API_CACHE_SECONDS", "43200"))
+    error_ttl = min(cache_ttl, 300.0)
     now = time.monotonic()
-    if _odds_cache["state"] is not None and now < float(_odds_cache["expires_at"]):
+    if not force and _odds_cache["state"] is not None and now < float(_odds_cache["expires_at"]):
         return dict(_odds_cache["state"])
 
     try:
@@ -155,7 +156,7 @@ def refresh_odds() -> dict[str, Any]:
         provider_name = "OddsPapi" if os.getenv("SPORTS_API_PROVIDER", "odds-papi").strip().lower() in {"odds-papi", "oddspapi"} else "API-Sports"
         quota_exceeded = bool(provider_name == "OddsPapi" and ("monthly request limit" in str(exc).lower() or "quota" in str(exc).lower()))
         state = {"events": [], "source": provider_name, "provider": provider_name, "status": "QUOTA_EXCEEDED" if quota_exceeded else "ERROR", "live_connector_configured": False, "odds_delay": "Monthly quota reached" if quota_exceeded else "Unavailable", "supported_sports": ["Football", "Basketball", "Tennis"], "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
-        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["expires_at"] = time.monotonic() + error_ttl
         _odds_cache["state"] = state
         return dict(state)
     configured = bool(getattr(live, "configured", False))
@@ -163,7 +164,7 @@ def refresh_odds() -> dict[str, Any]:
         supported = list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"]))
         message = f"{live.name} API key is missing"
         state = {"events": [], "source": live.name, "provider": live.name, "status": "NOT CONFIGURED", "live_connector_configured": False, "odds_delay": "Not applicable", "supported_sports": supported, "last_updated": None, "provider_timestamp": None, "message": message, "fallback": None, "verified": False, "sport_status": {sport: {"status": "NOT_CONFIGURED", "message": message, "error": message} for sport in supported}}
-        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["expires_at"] = time.monotonic() + error_ttl
         _odds_cache["state"] = state
         return dict(state)
     try:
@@ -178,7 +179,7 @@ def refresh_odds() -> dict[str, Any]:
     except (SportsProviderError, ApiSportsError) as exc:
         quota_exceeded = bool(live.name == "OddsPapi" and ("monthly request limit" in str(exc).lower() or "quota" in str(exc).lower()))
         state = {"events": [], "source": live.name, "provider": live.name, "status": "QUOTA_EXCEEDED" if quota_exceeded else "ERROR", "live_connector_configured": True, "odds_delay": "Monthly quota reached" if quota_exceeded else "Unavailable", "supported_sports": list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"])), "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
-        _odds_cache["expires_at"] = time.monotonic() + cache_ttl
+        _odds_cache["expires_at"] = time.monotonic() + error_ttl
         _odds_cache["state"] = state
         return dict(state)
 
@@ -415,7 +416,7 @@ def update_settings(payload: SettingsPayload) -> dict[str, Any]:
 @app.post("/api/betslip")
 def create_betslip(payload: BetSlipPayload) -> dict[str, Any]:
     settings = load_settings()
-    refresh_state = refresh_odds()
+    refresh_state = refresh_odds(force=True)
     provider_state.update(refresh_state)
     selected = daily_prediction(settings) if payload.mode == "daily" else accumulator(settings)
     if not selected:
@@ -475,7 +476,7 @@ def find_current_selection(state: dict[str, Any], match_id: str, market: str, se
 
 @app.post("/api/betslip/prepare")
 def prepare_betslip(payload: PrepareBetSlipPayload) -> dict[str, Any]:
-    state = refresh_odds()
+    state = refresh_odds(force=True)
     provider_state.update(state)
     if state["status"] != "CONNECTED":
         return {
@@ -561,7 +562,7 @@ def confirm_betslip(payload: ConfirmBetSlipPayload) -> dict[str, Any]:
         }
         return pending["result"]
 
-    state = refresh_odds()
+    state = refresh_odds(force=True)
     provider_state.update(state)
     if state["status"] != "CONNECTED":
         pending["status"] = "MATCH_UNAVAILABLE"

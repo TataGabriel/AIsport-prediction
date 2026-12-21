@@ -28,7 +28,7 @@ def test_odds_papi_normalizes_fixture_and_1xbet_markets():
             "name": "Match Winner", "outcomes": [{"name": "Home Player", "price": "1.90"}, {"name": "Away Player", "price": "2.10"}],
         }]}}})
 
-    provider = OddsPapiProvider(api_key='test-key', client=httpx.Client(transport=httpx.MockTransport(handler)))
+    provider = OddsPapiProvider(api_key='test-key', sports='tennis', client=httpx.Client(transport=httpx.MockTransport(handler)))
     result = provider.fetch_events()
     assert result['odds_verified'] is True
     assert result['supported_sports'] == ['Tennis']
