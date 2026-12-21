@@ -3,40 +3,46 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 async function api(path, options = {}) {
-  const response = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
-  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || `Request failed (${response.status})`);
-  return response.json();
+    const response = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || `Request failed (${response.status})`);
+    return response.json();
 }
 
 function fmtPct(value) { return value == null ? '—' : `${Math.round(Number(value) * 100)}%`; }
+
 function fmtOdds(value) { return value == null ? '—' : Number(value).toFixed(3); }
-function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3200); }
-function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[char])); }
+
+function showToast(message) { const toast = $('#toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200); }
+
+function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char])); }
 
 function navigate(view) {
-  state.activeView = view;
-  $$('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.view === view));
-  $$('.view').forEach((section) => section.classList.toggle('active', section.id === `view-${view}`));
-  const active = $(`.nav-item[data-view="${view}"]`);
-  $('#page-title').textContent = active ? active.textContent.trim() : view;
-  $('#sidebar').classList.remove('open');
-  if (view !== 'overview') renderDetailView(view);
+    state.activeView = view;
+    $$('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.view === view));
+    $$('.view').forEach((section) => section.classList.toggle('active', section.id === `view-${view}`));
+    const active = $(`.nav-item[data-view="${view}"]`);
+    $('#page-title').textContent = active ? active.textContent.trim() : view;
+    $('#sidebar').classList.remove('open');
+    if (view !== 'overview') renderDetailView(view);
 }
 
 function renderDailyCard(prediction) {
-  const target = state.data.settings.daily_target_odds;
-  $('#daily-target').textContent = fmtOdds(target);
-  $('#daily-source').textContent = prediction?.odds_source?.split(' — ')[0] || 'No eligible provider feed';
-  if (!prediction) { $('#daily-card-content').innerHTML = '<div class="empty-state"><strong>No eligible selection</strong>Nothing meets your target, tolerance and probability threshold.</div>'; return; }
-  const provenance = `${state.data.provider || 'Provider'} / 1xBet`;
-  const ev = prediction.expected_value == null ? '—' : `${(prediction.expected_value*100).toFixed(1)}%`;
-  $('#daily-card-content').innerHTML = `<div class="match-kicker">${escapeHtml(prediction.sport.toUpperCase())} · ${escapeHtml(prediction.competition)} · ${escapeHtml(prediction.kickoff)}</div><div class="match-name">${escapeHtml(prediction.match)}</div><div class="selection-row"><div><div class="selection-market">${escapeHtml(prediction.market)}</div><div class="selection">${escapeHtml(prediction.selection)}</div></div><div><div class="odds-big">${fmtOdds(prediction.odds)}</div><span class="odds-label">ODDS · ${provenance}</span></div></div><div class="confidence-track"><div class="confidence-fill" style="width:${Math.round((prediction.probability || 0)*100)}%"></div></div><div class="probability-line"><span>MODEL / FAIR PROBABILITY <strong>${fmtPct(prediction.probability)}</strong></span><span>EV <strong>${ev}</strong></span></div><div class="field-note">Provider: ${escapeHtml(prediction.provider_timestamp || 'Unavailable')} · Price changed: ${escapeHtml(prediction.price_changed_at || 'Unavailable')}</div>`;
+    const target = state.data.settings.daily_target_odds;
+    $('#daily-target').textContent = fmtOdds(target);
+    $('#daily-source').textContent = prediction?.odds_source?.split(' — ')[0] || 'No eligible provider feed';
+    if (!prediction) { $('#daily-card-content').innerHTML = '<div class="empty-state"><strong>No eligible selection</strong>Nothing meets your target, tolerance and probability threshold.</div>'; return; }
+    const provenance = `${state.data.provider || 'Provider'} / 1xBet`;
+    const ev = prediction.expected_value == null ? '—' : `${(prediction.expected_value*100).toFixed(1)}%`;
+    $('#daily-card-content').innerHTML = `<div class="match-kicker">${escapeHtml(prediction.sport.toUpperCase())} · ${escapeHtml(prediction.competition)} · ${escapeHtml(prediction.kickoff)}</div><div class="match-name">${escapeHtml(prediction.match)}</div><div class="selection-row"><div><div class="selection-market">${escapeHtml(prediction.market)}</div><div class="selection">${escapeHtml(prediction.selection)}</div></div><div><div class="odds-big">${fmtOdds(prediction.odds)}</div><span class="odds-label">ODDS · ${provenance}</span></div></div><div class="confidence-track"><div class="confidence-fill" style="width:${Math.round((prediction.probability || 0)*100)}%"></div></div><div class="probability-line"><span>MODEL / FAIR PROBABILITY <strong>${fmtPct(prediction.probability)}</strong></span><span>EV <strong>${ev}</strong></span></div><div class="field-note">Provider: ${escapeHtml(prediction.provider_timestamp || 'Unavailable')} · Price changed: ${escapeHtml(prediction.price_changed_at || 'Unavailable')}</div>`;
 }
 
 function renderAccumulatorCard(acc) {
-  $('#acc-target').textContent = fmtOdds(state.data.settings.accumulator_target_odds);
-  if (!acc) { $('#acc-card-content').innerHTML = '<div class="empty-state"><strong>No accumulator yet</strong>Unique eligible matches do not reach the configured target.</div>'; return; }
-  $('#acc-card-content').innerHTML = `<div class="acc-total"><strong>${fmtOdds(acc.combined_odds)}</strong><span>COMBINED ODDS</span></div><div class="acc-meta">${fmtPct(acc.combined_probability)} estimated combined probability · ${acc.selections.length} selections</div><div class="mini-selections">${acc.selections.map(item => `<div class="mini-selection"><span class="tiny-dot"></span><span>${escapeHtml(item.match)} · ${escapeHtml(item.selection)}</span><em>${fmtOdds(item.odds)}</em></div>`).join('')}</div>`;
+    $('#acc-target').textContent = fmtOdds(state.data.settings.accumulator_target_odds);
+    if (!acc) { $('#acc-card-content').innerHTML = '<div class="empty-state"><strong>No accumulator yet</strong>Unique eligible matches do not reach the configured target.</div>'; return; }
+    $('#acc-card-content').innerHTML = `<div class="acc-total"><strong>${fmtOdds(acc.combined_odds)}</strong><span>COMBINED ODDS</span></div><div class="acc-meta">${fmtPct(acc.combined_probability)} estimated combined probability · ${acc.selections.length} selections</div><div class="mini-selections">${acc.selections.map(item => `<div class="mini-selection"><span class="tiny-dot"></span><span>${escapeHtml(item.match)} · ${escapeHtml(item.selection)}</span><em>${fmtOdds(item.odds)}</em></div>`).join('')}</div>`;
 }
 
 function renderOverview() {
@@ -51,7 +57,15 @@ function renderOverview() {
   const quotaLimited = /rate limit|request limit|quota/i.test(String(data.message || ''));
   const rateLimited = quotaLimited || [footballStatus, basketballStatus, sportStatus.Tennis || {}].some((status) => status.status === 'RATE_LIMITED');
   $('#provider-chip-label').textContent = live ? `${data.provider || 'Provider'} / 1xBet` : loading ? 'Loading' : quotaExceeded ? `${data.provider || 'OddsPapi'} / Quota reached` : 'Not live';
-  $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : quotaExceeded ? 'MONTHLY QUOTA REACHED' : rateLimited ? 'REQUEST RATE LIMITED' : 'Provider unavailable';
+  $('#provider-delay').textContent = live
+    ? 'VERIFIED ODDS'
+    : loading
+      ? 'Checking feed'
+      : quotaExceeded
+        ? 'MONTHLY QUOTA REACHED'
+        : rateLimited
+          ? 'REQUEST RATE LIMITED'
+          : 'The api-providers odds are not currently verified. No prediction or bet slip can use these odds.';
   $('#provider-dot').className = `status-dot ${live ? 'mint' : 'amber'}`;
   const notice = $('#provider-notice');
   if (live) {
