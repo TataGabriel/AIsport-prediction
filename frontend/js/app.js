@@ -65,7 +65,9 @@ function renderOverview() {
         ? 'MONTHLY QUOTA REACHED'
         : rateLimited
           ? 'REQUEST RATE LIMITED'
-          : 'The api-providers odds are not currently verified. No prediction or bet slip can use these odds.';
+          : 'ODDS NOT VERIFIED';
+  $('#workspace-state').textContent = live ? 'LIVE WORKSPACE' : loading ? 'CHECKING FEED' : 'NOT LIVE';
+  $('#today-label').textContent = new Date().toLocaleDateString('en-GB', { timeZone: data.timezone || 'Africa/Douala', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', ' ·').toUpperCase();
   $('#provider-dot').className = `status-dot ${live ? 'mint' : 'amber'}`;
   const notice = $('#provider-notice');
   if (live) {
