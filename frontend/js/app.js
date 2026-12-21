@@ -47,16 +47,19 @@ function renderOverview() {
   const live = data.provider_status === 'CONNECTED' && data.odds_verified;
   const fixtureConnected = data.provider_status === 'CONNECTED' || data.provider_status === 'PARTIAL' || data.events.length > 0;
   const loading = !data.provider_status || data.provider_status === 'LOADING';
+  const quotaExceeded = data.provider_status === 'QUOTA_EXCEEDED' || /monthly request limit|monthly quota|quota exceeded/i.test(String(data.message || ''));
   const quotaLimited = /rate limit|request limit|quota/i.test(String(data.message || ''));
   const rateLimited = quotaLimited || [footballStatus, basketballStatus, sportStatus.Tennis || {}].some((status) => status.status === 'RATE_LIMITED');
-  $('#provider-chip-label').textContent = live ? `${data.provider || 'Provider'} / 1xBet` : loading ? 'Loading' : 'Not live';
-  $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : rateLimited ? 'Sport-specific rate limit' : 'Provider unavailable';
+  $('#provider-chip-label').textContent = live ? `${data.provider || 'Provider'} / 1xBet` : loading ? 'Loading' : quotaExceeded ? `${data.provider || 'OddsPapi'} / Quota reached` : 'Not live';
+  $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : quotaExceeded ? 'MONTHLY QUOTA REACHED' : rateLimited ? 'REQUEST RATE LIMITED' : 'Provider unavailable';
   $('#provider-dot').className = `status-dot ${live ? 'mint' : 'amber'}`;
   const notice = $('#provider-notice');
   if (live) {
     notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Provider is connected.</strong><span>${escapeHtml(data.message)}</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else if (loading) {
     notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Loading provider status.</strong><span>Current odds are not yet available or verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
+  } else if (quotaExceeded) {
+    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>${escapeHtml(data.provider || 'OddsPapi')} monthly quota reached.</strong><span>${escapeHtml(data.message || 'Wait for the monthly quota to reset or upgrade the plan. No new odds are being requested.')}</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else if (fixtureConnected) {
     notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Provider fixtures connected.</strong><span>${escapeHtml(data.message)}. Odds are not currently verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else {
@@ -138,13 +141,16 @@ function populateSettings(settings) {
   if (!card || !state.data) return;
   const live = state.data.provider_status === 'CONNECTED' && state.data.odds_verified;
   const loading = !state.data.provider_status || state.data.provider_status === 'LOADING';
-  const rateLimited = /rate limit|request limit|quota/i.test(String(state.data.message || ''));
+  const quotaExceeded = state.data.provider_status === 'QUOTA_EXCEEDED' || /monthly request limit|monthly quota|quota exceeded/i.test(String(state.data.message || ''));
+  const rateLimited = !quotaExceeded && /rate limit|request limit|quota/i.test(String(state.data.message || ''));
   card.innerHTML = live
     ? `<div><strong>Provider connected</strong><p>Provider / 1xBet · Verified odds.<br>Latest provider timestamp: ${escapeHtml(state.data.provider_timestamp || 'Unavailable')}</p></div><span class="tag mint-tag">Connected</span>`
     : loading
       ? `<div><strong>Loading</strong><p>Checking provider status.</p></div><span class="tag neutral">Loading</span>`
-      : rateLimited
+      : quotaExceeded
       ? `<div><strong>OddsPapi monthly quota reached</strong><p>${escapeHtml(state.data.message || 'Wait for the monthly quota to reset or upgrade the plan. No odds or predictions are displayed.')}</p></div><span class="tag amber-tag">Quota reached</span>`
+      : rateLimited
+      ? `<div><strong>OddsPapi request limit reached</strong><p>Wait before refreshing the OddsPapi feed. No odds or predictions are currently refreshed.</p></div><span class="tag amber-tag">Rate limited</span>`
       : `<div><strong>${escapeHtml(state.data.provider || 'OddsPapi')} not live</strong><p>${escapeHtml(state.data.message || 'Current provider odds are not currently verified.')}</p></div><span class="tag amber-tag">Not live</span>`;
 }
 async function load() { try { state.data = await api('/api/overview'); renderOverview(); } catch (error) { showToast(error.message); } }
@@ -154,7 +160,11 @@ async function refresh() {
     await api('/api/refresh', {method: 'POST'});
     await load();
     const provider = state.data?.provider || 'OddsPapi';
-    showToast(state.data?.provider_status === 'CONNECTED' ? `${provider} odds refreshed.` : `${provider} odds are not live.`);
+    showToast(state.data?.provider_status === 'CONNECTED'
+      ? `${provider} odds refreshed.`
+      : state.data?.provider_status === 'QUOTA_EXCEEDED'
+        ? `${provider} monthly quota reached.`
+        : `${provider} odds are not live.`);
   } catch (error) {
     showToast(`Failed to refresh ${state.data?.provider || 'OddsPapi'}: ${error.message}`);
   }

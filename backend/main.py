@@ -153,7 +153,8 @@ def refresh_odds() -> dict[str, Any]:
         live = sports_provider()
     except SportsProviderError as exc:
         provider_name = "OddsPapi" if os.getenv("SPORTS_API_PROVIDER", "odds-papi").strip().lower() in {"odds-papi", "oddspapi"} else "API-Sports"
-        state = {"events": [], "source": provider_name, "provider": provider_name, "status": "ERROR", "live_connector_configured": False, "odds_delay": "Unavailable", "supported_sports": ["Football", "Basketball", "Tennis"], "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+        quota_exceeded = bool(provider_name == "OddsPapi" and ("monthly request limit" in str(exc).lower() or "quota" in str(exc).lower()))
+        state = {"events": [], "source": provider_name, "provider": provider_name, "status": "QUOTA_EXCEEDED" if quota_exceeded else "ERROR", "live_connector_configured": False, "odds_delay": "Monthly quota reached" if quota_exceeded else "Unavailable", "supported_sports": ["Football", "Basketball", "Tennis"], "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
         _odds_cache["expires_at"] = time.monotonic() + cache_ttl
         _odds_cache["state"] = state
         return dict(state)
@@ -175,7 +176,8 @@ def refresh_odds() -> dict[str, Any]:
         _odds_cache["state"] = state
         return dict(state)
     except (SportsProviderError, ApiSportsError) as exc:
-        state = {"events": [], "source": live.name, "provider": live.name, "status": "ERROR", "live_connector_configured": True, "odds_delay": "Unavailable", "supported_sports": list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"])), "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+        quota_exceeded = bool(live.name == "OddsPapi" and ("monthly request limit" in str(exc).lower() or "quota" in str(exc).lower()))
+        state = {"events": [], "source": live.name, "provider": live.name, "status": "QUOTA_EXCEEDED" if quota_exceeded else "ERROR", "live_connector_configured": True, "odds_delay": "Monthly quota reached" if quota_exceeded else "Unavailable", "supported_sports": list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"])), "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
         _odds_cache["expires_at"] = time.monotonic() + cache_ttl
         _odds_cache["state"] = state
         return dict(state)
@@ -340,7 +342,7 @@ def overview() -> dict[str, Any]:
         "model": {"status": "NOT TRAINED", "version": "unavailable", "message": "No historical training dataset is configured. Predictions are disabled as live claims until a legitimate dataset and completed training run are available.", "performance": performance_rows[-1] if performance_rows else None},
         "integration": {
             "odds": {
-                "status": "Live" if state["status"] == "CONNECTED" else ("Loading" if state["status"] == "LOADING" else "Not live"),
+                "status": "Live" if state["status"] == "CONNECTED" else ("Loading" if state["status"] == "LOADING" else ("Monthly quota reached" if state["status"] == "QUOTA_EXCEEDED" else "Not live")),
                 "detail": state["message"],
                 "last_updated": state["last_updated"],
                 "provider": state["provider"],
