@@ -16,6 +16,8 @@ from dotenv import load_dotenv
 import httpx
 
 from backend.integrations.api_sports_provider import ApiSportsError, ApiSportsProvider, parse_timestamp
+from backend.integrations.odds_papi_provider import OddsPapiProvider
+from backend.integrations.odds_provider import SportsProviderError
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -38,7 +40,7 @@ DEFAULT_SETTINGS = {
     "preferred_mode": "DAILY SURE ODDS",
     "daily_target_odds": 2.80,
     "accumulator_target_odds": 6.75,
-    "supported_sports": ["Football", "Basketball"],
+    "supported_sports": ["Football", "Basketball", "Tennis"],
 }
 
 class SettingsPayload(BaseModel):
@@ -113,84 +115,51 @@ def load_settings() -> dict[str, Any]:
     }
 
 
-def api_sports_provider() -> ApiSportsProvider:
-    return ApiSportsProvider(
-        api_key=os.getenv("SPORTS_API_KEY", ""),
-        football_base_url=os.getenv("FOOTBALL_API_BASE_URL", "https://v3.football.api-sports.io"),
-        basketball_base_url=os.getenv("BASKETBALL_API_BASE_URL", "https://v1.basketball.api-sports.io"),
-        timeout_seconds=float(os.getenv("SPORTS_API_TIMEOUT_SECONDS", "10")),
-        max_age_seconds=600,
-    )
+def sports_provider():
+    provider = os.getenv("SPORTS_API_PROVIDER", "odds-papi").strip().lower()
+    timeout = float(os.getenv("SPORTS_API_TIMEOUT_SECONDS", "10"))
+    max_age = int(os.getenv("SPORTS_API_MAX_AGE_SECONDS", "600"))
+    if provider in {"api-sports", "apisports"}:
+        return ApiSportsProvider(
+            api_key=os.getenv("SPORTS_API_KEY", ""),
+            football_base_url=os.getenv("FOOTBALL_API_BASE_URL", "https://v3.football.api-sports.io"),
+            basketball_base_url=os.getenv("BASKETBALL_API_BASE_URL", "https://v1.basketball.api-sports.io"),
+            timeout_seconds=timeout,
+            max_age_seconds=max_age,
+        )
+    if provider in {"odds-papi", "oddspapi"}:
+        return OddsPapiProvider(
+            api_key=os.getenv("ODDSPAPI_KEY", ""),
+            base_url=os.getenv("ODDSPAPI_BASE_URL", "https://api.oddspapi.io/v4"),
+            timeout_seconds=timeout,
+            max_age_seconds=max_age,
+            max_fixtures=int(os.getenv("SPORTS_API_MAX_FIXTURES", "20")),
+            display_timezone=os.getenv("SPORTS_TIMEZONE", "Africa/Douala"),
+        )
+    raise SportsProviderError(f"Unsupported SPORTS_API_PROVIDER: {provider}")
 
 
 def refresh_odds() -> dict[str, Any]:
-    live = api_sports_provider()
-    if live.configured:
-        try:
-            result = live.fetch_events()
-            sport_status = result.get("sport_status", {})
-            verified = bool(result.get("odds_verified"))
-            status_messages = [
-                f"{sport}: {details.get('message')}"
-                for sport, details in sport_status.items()
-                if details.get("message")
-            ]
-            return {
-                "events": result["events"],
-                "source": ApiSportsProvider.name,
-                "provider": ApiSportsProvider.name,
-                "status": "CONNECTED" if verified else "PARTIAL",
-                "live_connector_configured": True,
-                "odds_delay": "Current provider feed",
-                "supported_sports": result["supported_sports"],
-                "last_updated": result["provider_timestamp"],
-                "provider_timestamp": result["provider_timestamp"],
-                "message": (
-                    "Verified 1xBet odds received from API-Sports. "
-                    if verified
-                    else "API-Sports feed refreshed; no verified 1xBet odds are currently available. "
-                ) + "; ".join(status_messages),
-                "fallback": None,
-                "verified": verified,
-                "sport_status": sport_status,
-            }
-        except ApiSportsError as exc:
-            return {
-                "events": [],
-                "source": "API-Sports",
-                "provider": ApiSportsProvider.name,
-                "status": "ERROR",
-                "live_connector_configured": True,
-                "odds_delay": "Unavailable",
-                "supported_sports": ["Football", "Basketball"],
-                "last_updated": None,
-                "provider_timestamp": None,
-                "message": str(exc),
-                "fallback": None,
-                "verified": False,
-                "sport_status": {},
-            }
-    return {
-        "events": [],
-        "source": "API-Sports",
-        "provider": ApiSportsProvider.name,
-        "status": "NOT CONFIGURED",
-        "live_connector_configured": False,
-        "odds_delay": "Not applicable",
-        "supported_sports": ["Football", "Basketball"],
-        "last_updated": None,
-        "provider_timestamp": None,
-        "message": "SPORTS_API_KEY is missing",
-        "fallback": None,
-        "verified": False,
-        "sport_status": {
-            "Football": {"status": "NOT_CONFIGURED", "message": "SPORTS_API_KEY is missing", "error": "SPORTS_API_KEY is missing"},
-            "Basketball": {"status": "NOT_CONFIGURED", "message": "SPORTS_API_KEY is missing", "error": "SPORTS_API_KEY is missing"},
-        },
-    }
+    try:
+        live = sports_provider()
+    except SportsProviderError as exc:
+        return {"events": [], "source": "Unknown", "provider": "Unknown", "status": "ERROR", "live_connector_configured": False, "odds_delay": "Unavailable", "supported_sports": ["Football", "Basketball", "Tennis"], "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
+    configured = bool(getattr(live, "configured", False))
+    if not configured:
+        supported = list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"]))
+        message = f"{live.name} API key is missing"
+        return {"events": [], "source": live.name, "provider": live.name, "status": "NOT CONFIGURED", "live_connector_configured": False, "odds_delay": "Not applicable", "supported_sports": supported, "last_updated": None, "provider_timestamp": None, "message": message, "fallback": None, "verified": False, "sport_status": {sport: {"status": "NOT_CONFIGURED", "message": message, "error": message} for sport in supported}}
+    try:
+        result = live.fetch_events()
+        sport_status = result.get("sport_status", {})
+        verified = bool(result.get("odds_verified"))
+        status_messages = [f"{sport}: {details.get('message')}" for sport, details in sport_status.items() if details.get("message")]
+        return {"events": result.get("events", []), "source": result.get("source", live.name), "provider": live.name, "status": "CONNECTED" if verified else "PARTIAL", "live_connector_configured": True, "odds_delay": "Current provider feed", "supported_sports": result.get("supported_sports", []), "last_updated": result.get("provider_timestamp"), "provider_timestamp": result.get("provider_timestamp"), "message": (f"Verified 1xBet odds received from {live.name}. " if verified else f"{live.name} feed refreshed; no verified 1xBet odds are currently available. ") + "; ".join(status_messages), "fallback": None, "verified": verified, "sport_status": sport_status, "limitations": result.get("limitations", [])}
+    except (SportsProviderError, ApiSportsError) as exc:
+        return {"events": [], "source": live.name, "provider": live.name, "status": "ERROR", "live_connector_configured": True, "odds_delay": "Unavailable", "supported_sports": list(getattr(live, "supported_sports", ["Football", "Basketball", "Tennis"])), "last_updated": None, "provider_timestamp": None, "message": str(exc), "fallback": None, "verified": False, "sport_status": {}}
 
 
-provider_state = refresh_odds()
+provider_state: dict[str, Any] = {"source": "Not checked", "provider": "Not checked", "status": "LOADING", "verified": False, "events": [], "supported_sports": ["Football", "Basketball", "Tennis"], "sport_status": {}}
 
 
 def enrich_market(event: dict[str, Any], market: dict[str, Any]) -> dict[str, Any]:
@@ -218,8 +187,8 @@ def enrich_market(event: dict[str, Any], market: dict[str, Any]) -> dict[str, An
 
 
 def eligible_markets() -> list[dict[str, Any]]:
-    state = refresh_odds()
     global provider_state
+    state = refresh_odds()
     provider_state = state
     if not state["verified"]:
         return []
@@ -244,7 +213,7 @@ def daily_prediction(settings: dict[str, Any]) -> dict[str, Any] | None:
         return None
     options.sort(key=lambda m: (abs(m["odds"] - target), -(m["expected_value"] or 0)))
     selected = options[0]
-    reasoning = "Selected only from API-Sports odds with genuine 1xBet data when available."
+    reasoning = f"Selected only from {provider_state['source']} odds with genuine 1xBet data when available."
     return {**selected, "reasoning": reasoning}
 
 
@@ -320,6 +289,7 @@ def health() -> dict[str, Any]:
         "odds_status": "verified for 1xBet" if state["status"] == "CONNECTED" else "unavailable",
         "odds_verified": bool(state["verified"]),
         "provider_timestamp": state["provider_timestamp"],
+        "timezone": state.get("timezone", os.getenv("SPORTS_TIMEZONE", "Africa/Douala")),
         "message": state["message"],
         "fallback": state["fallback"],
         "sport_status": state["sport_status"],
@@ -361,6 +331,7 @@ def overview() -> dict[str, Any]:
         "odds_delay": state["odds_delay"],
         "last_updated": state["last_updated"],
         "provider_timestamp": state["provider_timestamp"],
+        "timezone": state.get("timezone", os.getenv("SPORTS_TIMEZONE", "Africa/Douala")),
         "message": state["message"],
         "fallback": state["fallback"],
         "sport_status": state["sport_status"],
@@ -378,6 +349,7 @@ def events() -> dict[str, Any]:
         "sport_status": state["sport_status"],
         "timestamp": now_iso(),
         "provider_timestamp": state["provider_timestamp"],
+        "timezone": state.get("timezone", os.getenv("SPORTS_TIMEZONE", "Africa/Douala")),
     }
 
 @app.get("/api/predictions/daily")
@@ -516,7 +488,7 @@ def prepare_betslip(payload: PrepareBetSlipPayload) -> dict[str, Any]:
         "mode": payload.mode,
         "total_odds": total_odds,
         "status": status.lower(),
-        "provider": ApiSportsProvider.name,
+        "provider": provider_state.get("provider", "Unknown"),
     })
     return {
         "slip_id": slip_id,
@@ -529,8 +501,8 @@ def prepare_betslip(payload: PrepareBetSlipPayload) -> dict[str, Any]:
         ),
         "selections": selections,
         "total_odds": total_odds,
-        "provider": ApiSportsProvider.name,
-        "feed": "5-minute delayed feed",
+        "provider": provider_state.get("provider", "Unknown"),
+        "feed": "Provider freshness is validated server-side",
         "official_1xbet_url": "https://1xbet.com/",
     }
 

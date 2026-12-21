@@ -1,0 +1,5 @@
+fixture_id,kickoff_cameroon,kickoff_utc,sport_id,sport_name,home_team,away_team,competition,status_id,status_name,has_odds
+id5403349678002068,2026-12-20T16:30+01:00,2026-12-20T15:30Z,54,eSoccer,Atletico Madrid (Fernando),Real Betis (Eminem),GT Leagues,2,Finished,False
+id5403349678002330,2026-12-20T18:00+01:00,2026-12-20T17:00Z,54,eSoccer,Real Betis (Eminem),Atletico Madrid (Fernando),GT Leagues,2,Finished,False
+id1003221978007062,2026-12-21T10:00+01:00,2026-12-21T09:00Z,10,Soccer,Athletic Bilbao SRL,Real Betis Balompie SRL,LaLiga SRL,0,Upcoming,True
+id1000000872478788,2026-12-21T21:00+01:00,2026-12-21T20:00Z,10,Soccer,Athletic Bilbao,Real Betis Seville,LaLiga,0,Upcoming,True

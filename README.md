@@ -1,30 +1,14 @@
 # AI Sports Predictor
 
-A transparent sports analytics dashboard for football and basketball. The app supports daily sure-odds and accumulator workflows, sport-aware market availability, CSV-backed records, persistent preferences, safe manual bet-slip preparation and honest model/integration status.
+A transparent sports analytics dashboard for football, basketball and tennis. The app supports daily sure-odds and accumulator workflows, sport-aware market availability, CSV-backed records, persistent preferences, safe manual bet-slip preparation and honest model/integration status.
 
 ## Current integration state
 
-The app uses **API-Sports** for football and basketball fixtures, statistics and odds. A live status is shown only after a successful provider response and valid, fresh 1xBet odds timestamps. No demo odds are used.
+The default provider is **OddsPapi**, using its server-side v4 REST API for 1xBet fixture and odds data. The adapter supports football, basketball and tennis, normalizes pre-match and live fixtures and markets, validates timestamps, retries transient failures, and never creates synthetic odds. Kickoff and update times are displayed in `SPORTS_TIMEZONE`, which defaults to `Africa/Douala` (Cameroon, UTC+1); freshness comparisons remain in UTC. API-Sports remains available only when `SPORTS_API_PROVIDER=api-sports` is explicitly selected.
 
-## API-Sports setup
+OddsPapi's official free plan is limited to 250 requests per month and currently documents pre-game REST access. Live odds are therefore treated as optional account capability and are not claimed by the application unless the provider response supplies them. OddsPapi credentials stay in `ODDSPAPI_KEY` on the backend and are never sent to JavaScript or stored in CSV files.
 
-1. Copy `.env.example` to `.env`.
-2. Set `SPORTS_API_KEY` to the API-Sports key. Keep it server-side only.
-3. The backend sends the key as `x-apisports-key`.
-4. Use the defaults:
-
-```dotenv
-SPORTS_API_PROVIDER=api-sports
-SPORTS_API_KEY=
-SPORTS_API_TIMEOUT_SECONDS=10
-FOOTBALL_API_BASE_URL=https://v3.football.api-sports.io
-BASKETBALL_API_BASE_URL=https://v1.basketball.api-sports.io
-SPORTS_API_USE_FOR_STATISTICS=true
-SPORTS_API_USE_FOR_ODDS=true
-SPORTS_API_BOOKMAKER=1xBet
-```
-
-Tennis is not supported. Suspended, cancelled, missing, stale or unverifiable odds are rejected. The manual bet-slip refreshes odds, but never places a bet. Never put the key in JavaScript, CSV files or Git.
+The provider reports “not configured”, “rate limited”, “no fixtures”, “no 1xBet odds”, stale data and HTTP/authentication failures separately. The dashboard does not convert any of those states into “Live”.
 
 ## Run locally
 

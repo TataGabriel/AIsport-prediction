@@ -28,7 +28,7 @@ function renderDailyCard(prediction) {
   $('#daily-target').textContent = fmtOdds(target);
   $('#daily-source').textContent = prediction?.odds_source?.split(' — ')[0] || 'No eligible provider feed';
   if (!prediction) { $('#daily-card-content').innerHTML = '<div class="empty-state"><strong>No eligible selection</strong>Nothing meets your target, tolerance and probability threshold.</div>'; return; }
-  const provenance = 'API-Sports / 1xBet';
+  const provenance = `${state.data.provider || 'Provider'} / 1xBet`;
   const ev = prediction.expected_value == null ? '—' : `${(prediction.expected_value*100).toFixed(1)}%`;
   $('#daily-card-content').innerHTML = `<div class="match-kicker">${escapeHtml(prediction.sport.toUpperCase())} · ${escapeHtml(prediction.competition)} · ${escapeHtml(prediction.kickoff)}</div><div class="match-name">${escapeHtml(prediction.match)}</div><div class="selection-row"><div><div class="selection-market">${escapeHtml(prediction.market)}</div><div class="selection">${escapeHtml(prediction.selection)}</div></div><div><div class="odds-big">${fmtOdds(prediction.odds)}</div><span class="odds-label">ODDS · ${provenance}</span></div></div><div class="confidence-track"><div class="confidence-fill" style="width:${Math.round((prediction.probability || 0)*100)}%"></div></div><div class="probability-line"><span>MODEL / FAIR PROBABILITY <strong>${fmtPct(prediction.probability)}</strong></span><span>EV <strong>${ev}</strong></span></div><div class="field-note">Provider: ${escapeHtml(prediction.provider_timestamp || 'Unavailable')} · Price changed: ${escapeHtml(prediction.price_changed_at || 'Unavailable')}</div>`;
 }
@@ -47,19 +47,19 @@ function renderOverview() {
   const live = data.provider_status === 'CONNECTED' && data.odds_verified;
   const fixtureConnected = data.provider_status === 'CONNECTED' || data.provider_status === 'PARTIAL' || data.events.length > 0;
   const loading = !data.provider_status || data.provider_status === 'LOADING';
-  const rateLimited = [footballStatus, basketballStatus].some((status) => status.status === 'RATE_LIMITED');
-  $('#provider-chip-label').textContent = live ? 'API-Sports / 1xBet' : loading ? 'Loading' : 'Not live';
+  const rateLimited = [footballStatus, basketballStatus, sportStatus.Tennis || {}].some((status) => status.status === 'RATE_LIMITED');
+  $('#provider-chip-label').textContent = live ? `${data.provider || 'Provider'} / 1xBet` : loading ? 'Loading' : 'Not live';
   $('#provider-delay').textContent = live ? 'VERIFIED ODDS' : loading ? 'Checking feed' : rateLimited ? 'Sport-specific rate limit' : 'Provider unavailable';
   $('#provider-dot').className = `status-dot ${live ? 'mint' : 'amber'}`;
   const notice = $('#provider-notice');
   if (live) {
-    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>API-Sports is connected.</strong><span>${escapeHtml(data.message)}</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
+    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Provider is connected.</strong><span>${escapeHtml(data.message)}</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else if (loading) {
-    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Loading API-Sports status.</strong><span>Current odds are not yet available or verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
+    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Loading provider status.</strong><span>Current odds are not yet available or verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else if (fixtureConnected) {
-    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>API-Sports fixtures connected.</strong><span>${escapeHtml(data.message)}. Odds are not currently verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
+    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Provider fixtures connected.</strong><span>${escapeHtml(data.message)}. Odds are not currently verified.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   } else {
-    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Not live.</strong><span>API-Sports odds are not currently verified. No prediction or bet slip can use these odds.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
+    notice.innerHTML = `<div class="notice-icon">i</div><div><strong>Not live.</strong><span>provider odds are not currently verified. No prediction or bet slip can use these odds.</span></div><button class="text-button" data-view="settings">Review settings →</button>`;
   }
   renderDailyCard(data.daily); renderAccumulatorCard(data.accumulator);
   $('#stat-total').textContent = data.stats.total_predictions;
@@ -75,7 +75,7 @@ function renderOverview() {
     return [
       `${sport} feed`,
       connected ? 'Live' : limited ? 'Limited' : 'Unavailable',
-      status.message || 'API-Sports has not returned verified odds for this sport.',
+      status.message || 'The provider has not returned verified odds for this sport.',
       connected ? 'mint-tag' : 'amber-tag',
     ];
   };
@@ -86,8 +86,8 @@ function renderOverview() {
     ['WhatsApp notifications', data.integration.whatsapp.status, data.integration.whatsapp.detail, 'neutral'],
   ].map(([name,status,detail,tag]) => `<div class="integration-item"><span class="status-dot ${status==='Live'?'mint':'amber'}"></span><div><strong>${name}</strong><p>${detail}</p></div><span class="tag ${tag}">${status}</span></div>`).join('');
   $('#event-table').innerHTML = fixtureConnected && data.events.length
-    ? data.events.map(event => `<article class="event-card"><div class="event-sport"><span>${event.sport.toUpperCase()}</span><span class="status-dot mint"></span></div><h4>${escapeHtml(event.home)} <span class="muted">vs</span> ${escapeHtml(event.away)}</h4><div class="competition">${escapeHtml(event.competition)}</div><div class="event-footer"><span>${escapeHtml(event.kickoff)}</span><strong>${event.markets.length} market${event.markets.length===1?'':'s'}</strong></div></article>`).join('')
-    : '<div class="empty-state"><strong>No live events</strong>API-Sports has no verified 1xBet odds available.</div>';
+    ? data.events.map(event => `<article class="event-card"><div class="event-sport"><span>${event.sport.toUpperCase()}</span><span class="status-dot mint"></span></div><h4>${escapeHtml(event.home)} <span class="muted">vs</span> ${escapeHtml(event.away)}</h4><div class="competition">${escapeHtml(event.competition)}</div><div class="event-footer"><span>${escapeHtml(event.kickoff)} Cameroon time</span><strong>${event.markets.length} market${event.markets.length===1?'':'s'}</strong></div></article>`).join('')
+    : '<div class="empty-state"><strong>No scheduled or live events</strong>The provider has no verified 1xBet odds available.</div>';
   renderChart();
 }
 
@@ -100,7 +100,7 @@ function renderChart() {
 
 function predictionTable(items) { return `<div class="detail-card"><table class="detail-table"><thead><tr><th>SPORT / EVENT</th><th>MARKET</th><th>SELECTION</th><th>ODDS</th><th>MODEL / FAIR</th><th>PROVENANCE</th></tr></thead><tbody>${items.map(item => {
     const live = item.odds_verified;
-    const provenance = live ? 'API-Sports / 1xBet' : 'NOT LIVE';
+    const provenance = live ? `${state.data.provider || 'Provider'} / 1xBet` : 'NOT LIVE';
     const timestamps = `<br><span class="field-note">Provider: ${escapeHtml(item.provider_timestamp || 'Unavailable')} · Changed: ${escapeHtml(item.price_changed_at || 'Unavailable')}</span>`;
     return `<tr><td><strong>${escapeHtml(item.match)}</strong><br><span class="field-note">${escapeHtml(item.sport)} · ${escapeHtml(item.competition)}</span>${timestamps}</td><td>${escapeHtml(item.market)}</td><td>${escapeHtml(item.selection)}</td><td class="odds-cell">${fmtOdds(item.odds)}</td><td class="mono">${fmtPct(item.probability)}</td><td><span class="tag ${live?'mint-tag':'amber-tag'}">${provenance}</span></td></tr>`;
   }).join('')}</tbody></table></div>`; }
@@ -108,15 +108,15 @@ function renderDetailView(view) {
   if (!state.data) return;
   if (view === 'predictions') { const target = $('#daily-detail'); target.innerHTML = state.data.daily ? `<div class="detail-card"><div class="detail-header"><div><span class="section-kicker">STRONGEST INDIVIDUAL OPPORTUNITY</span><h3>${escapeHtml(state.data.daily.match)}</h3><p class="detail-note">${escapeHtml(state.data.daily.reasoning)}</p></div><div class="odds-big">${fmtOdds(state.data.daily.odds)}</div></div>${predictionTable([state.data.daily])}</div>` : '<div class="empty-state"><strong>No eligible daily prediction</strong>Adjust the target band or minimum probability in Settings.</div>'; }
   if (view === 'accumulator') { const target = $('#acc-detail'); const acc = state.data.accumulator; target.innerHTML = acc ? `<div class="detail-card"><div class="detail-header"><div><span class="section-kicker">CURRENT ACCUMULATOR · MANUAL REVIEW</span><h3>${fmtOdds(acc.combined_odds)} combined odds</h3><p class="detail-note">${fmtPct(acc.combined_probability)} estimated combined probability. Refresh odds again before any external action.</p></div><button class="primary-button" id="review-slip">Review manual slip</button></div>${predictionTable(acc.selections)}</div>` : '<div class="empty-state"><strong>No accumulator available</strong>Unique selections do not reach the configured target.</div>'; $('#review-slip')?.addEventListener('click', () => openPredictionChoice('accumulator')); }
-  if (['football','basketball'].includes(view)) {
+  if (['football','basketball','tennis'].includes(view)) {
     const sport = view[0].toUpperCase()+view.slice(1);
     const sportState = (state.data.sport_status || {})[sport] || {};
     const events = state.data.events.filter(event => event.sport === sport);
     if (!events.length && sportState.status !== 'CONNECTED') {
-      $(`#${view}-detail`).innerHTML = '<div class="empty-state"><strong>No live odds available</strong>API-Sports returned no verified 1xBet markets.</div>';
+      $(`#${view}-detail`).innerHTML = '<div class="empty-state"><strong>No scheduled or live odds available</strong>The provider returned no verified 1xBet markets.</div>';
     } else {
-      const flat = events.flatMap(event => event.markets.map(market => ({...market, match:`${event.home} vs ${event.away}`, sport:event.sport, competition:event.competition, odds_source:'API-Sports / 1xBet', odds_verified:true, provider_timestamp:market.provider_timestamp||event.last_updated, price_changed_at:market.changed_at})));
-      $(`#${view}-detail`).innerHTML = flat.length ? predictionTable(flat) : '<div class="empty-state"><strong>No current odds for this sport</strong>API-Sports returned no eligible 1xBet markets.</div>';
+      const flat = events.flatMap(event => event.markets.map(market => ({...market, match:`${event.home} vs ${event.away}`, sport:event.sport, competition:event.competition, odds_source:`${state.data.provider || 'Provider'} / 1xBet`, odds_verified:true, provider_timestamp:market.provider_timestamp||event.last_updated, price_changed_at:market.changed_at})));
+      $(`#${view}-detail`).innerHTML = flat.length ? predictionTable(flat) : '<div class="empty-state"><strong>No current odds for this sport</strong>The provider returned no eligible 1xBet markets.</div>';
     }
   }
   if (view === 'history') $('#history-detail').innerHTML = '<div class="empty-state"><strong>History is append-only.</strong>Download the CSV export to inspect saved bet-slip and prediction records.</div>';
@@ -139,15 +139,15 @@ function populateSettings(settings) {
   const loading = !state.data.provider_status || state.data.provider_status === 'LOADING';
   const rateLimited = String(state.data.message || '').toLowerCase().includes('rate limit');
   card.innerHTML = live
-    ? `<div><strong>API-Sports connected</strong><p>API-Sports / 1xBet · Verified odds.<br>Latest provider timestamp: ${escapeHtml(state.data.provider_timestamp || 'Unavailable')}</p></div><span class="tag mint-tag">Connected</span>`
+    ? `<div><strong>Provider connected</strong><p>Provider / 1xBet · Verified odds.<br>Latest provider timestamp: ${escapeHtml(state.data.provider_timestamp || 'Unavailable')}</p></div><span class="tag mint-tag">Connected</span>`
     : loading
-      ? `<div><strong>Loading</strong><p>Checking API-Sports provider status.</p></div><span class="tag neutral">Loading</span>`
+      ? `<div><strong>Loading</strong><p>Checking provider status.</p></div><span class="tag neutral">Loading</span>`
       : rateLimited
-      ? `<div><strong>API-Sports rate limit reached</strong><p>Wait until the API-Sports request limit resets. No odds or predictions are displayed.</p></div><span class="tag amber-tag">Rate limit</span>`
-      : `<div><strong>API-Sports not live</strong><p>${escapeHtml(state.data.message || 'API-Sports odds are not currently verified.')}</p></div><span class="tag amber-tag">Not live</span>`;
+      ? `<div><strong>Provider rate limit reached</strong><p>Wait until the provider request limit resets. No odds or predictions are displayed.</p></div><span class="tag amber-tag">Rate limit</span>`
+      : `<div><strong>Provider not live</strong><p>${escapeHtml(state.data.message || 'provider odds are not currently verified.')}</p></div><span class="tag amber-tag">Not live</span>`;
 }
 async function load() { try { state.data = await api('/api/overview'); renderOverview(); } catch (error) { showToast(error.message); } }
-async function refresh() { showToast('Refreshing provider feed…'); await load(); showToast(state.data?.provider_status === 'CONNECTED' ? 'API-Sports odds refreshed.' : 'API-Sports odds are not live.'); }
+async function refresh() { showToast('Refreshing provider feed…'); await load(); showToast(state.data?.provider_status === 'CONNECTED' ? 'provider odds refreshed.' : 'provider odds are not live.'); }
 async function saveSettings(event) {
   event.preventDefault();
   const form = event.currentTarget;

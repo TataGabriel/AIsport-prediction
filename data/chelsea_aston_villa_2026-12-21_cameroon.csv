@@ -1,0 +1,4 @@
+fixture_id,kickoff_cameroon,kickoff_utc,home_team,away_team,competition,status_id,status_name,has_odds,updated_at
+id5403974977975470,2026-12-20T14:05+01:00,2026-12-20T13:05Z,Chelsea FC (Nathan),Aston Villa (Lorenzo),eAdriatic League,2,Finished,False,2026-12-20T13:16:53.008Z
+id1003221578007030,2026-12-21T11:00+01:00,2026-12-21T10:00Z,Chelsea FC SRL,Aston Villa SRL,Premier League SRL,0,Upcoming,True,2026-12-20T00:32:12.530Z
+id1000001772221504,2026-12-21T21:00+01:00,2026-12-21T20:00Z,Chelsea FC,Aston Villa,Premier League,0,Upcoming,True,2026-12-18T01:01:52.259Z

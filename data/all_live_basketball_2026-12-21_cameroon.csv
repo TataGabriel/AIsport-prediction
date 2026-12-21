@@ -1,0 +1,18 @@
+fixture_id,kickoff_cameroon,home_team,away_team,competition,status_id,status_name,has_odds,updated_at
+id1100013273719986,2026-12-21T00:00+01:00,Cleveland Cavaliers,Utah Jazz,NBA,1,Live,True,2026-12-21T00:42:20.682Z
+id1100013273719988,2026-12-21T00:00+01:00,Miami Heat,Sacramento Kings,NBA,1,Live,True,2026-12-21T00:42:31.287Z
+id1100064873411730,2026-12-21T00:00+01:00,Colorado State Rams,Florida Atlantic Owls,"NCAA, Regular Season",1,Live,True,2026-12-21T00:42:29.765Z
+id1102138473326764,2026-12-21T00:00+01:00,California Golden Bears,Nebraska Huskers,"NCAA Women, Regular Season",1,Live,True,2026-12-21T00:42:35.249Z
+id1102138474518264,2026-12-21T00:00+01:00,Missouri Tigers,Austin Peay Governors,"NCAA Women, Regular Season",1,Live,True,2026-12-21T00:42:12.057Z
+id1100168075910092,2026-12-21T00:30+01:00,AD Atenas Cordoba,CA Platense,LNB,1,Live,True,2026-12-20T23:32:43.568Z
+id1101445777798972,2026-12-21T00:30+01:00,CD Colegio Los Leones,CD Valdivia,LNB,1,Live,True,2026-12-21T00:42:25.043Z
+id1102138474293684,2026-12-21T00:30+01:00,Middle Tennessee State Blue Raiders,Tulsa Golden Hurricane,"NCAA Women, Regular Season",1,Live,True,2026-12-21T00:42:16.713Z
+id1103560578029480,2026-12-21T00:30+01:00,Obras Sanitarias,Boca Juniors,"Liga Femenina, Women",1,Live,True,2026-12-20T23:37:04.589Z
+id1100013273719992,2026-12-21T01:00+01:00,Atlanta Hawks,Oklahoma City Thunder,NBA,1,Live,True,2026-12-21T00:41:04.832Z
+id1100013273719994,2026-12-21T01:00+01:00,New Orleans Pelicans,San Antonio Spurs,NBA,1,Live,True,2026-12-21T00:42:29.651Z
+id1100064874243880,2026-12-21T01:00+01:00,Arizona State Sun Devils,San Diego Toreros,"NCAA, Regular Season",1,Live,True,2026-12-21T00:40:34.061Z
+id1100064874603684,2026-12-21T01:00+01:00,Omaha Mavericks,Kent State Golden Flashes,"NCAA, Regular Season",1,Live,True,2026-12-21T00:42:22.954Z
+id1100168075910090,2026-12-21T01:00+01:00,Regatas Corrientes,La Union Formosa,LNB,1,Live,True,2026-12-21T00:02:36.866Z
+id1103449676867094,2026-12-21T01:00+01:00,CA River Plate,La Union Colon Entre Rios,Liga Argentina,1,Live,True,2026-12-21T00:02:24.522Z
+id1100064873214032,2026-12-21T01:30+01:00,Missouri Tigers,Illinois Fighting Illini,"NCAA, Regular Season",1,Live,True,2026-12-21T00:41:37.509Z
+id1102138474236020,2026-12-21T01:30+01:00,Notre Dame Fighting I.,South Carolina Gamecocks,"NCAA Women, Regular Season",1,Live,True,2026-12-21T00:41:30.312Z
