@@ -4,11 +4,11 @@ A transparent sports analytics dashboard for football, basketball and tennis. Th
 
 ## Current integration state
 
-The default provider is **OddsPapi**, using its server-side v4 REST API for 1xBet fixture and odds data. The adapter supports football, basketball and tennis, normalizes pre-match and live fixtures and markets, validates timestamps, retries transient failures, and never creates synthetic odds. Kickoff and update times are displayed in `SPORTS_TIMEZONE`, which defaults to `Africa/Douala` (Cameroon, UTC+1); freshness comparisons remain in UTC. API-Sports remains available only when `SPORTS_API_PROVIDER=api-sports` is explicitly selected.
+The provider is **apisport-online**, using its server-side REST API for football and basketball fixtures and provider odds data. The adapter normalizes pre-match and live fixtures and markets, validates timestamps, retries transient failures, and never creates synthetic odds. Kickoff and update times are displayed in `SPORTS_TIMEZONE`, which defaults to `Africa/Douala` (Cameroon, UTC+1); freshness comparisons remain in UTC.
 
-OddsPapi's official free plan is limited to 250 requests per month and currently documents pre-game REST access. Live odds are therefore treated as optional account capability and are not claimed by the application unless the provider response supplies them. OddsPapi credentials stay in `ODDSPAPI_KEY` on the backend and are never sent to JavaScript or stored in CSV files.
+The apisport-online credential stays in `APISPORT_KEY` on the backend and is never sent to JavaScript or stored in CSV files.
 
-The provider reports “not configured”, “rate limited”, “no fixtures”, “no 1xBet odds”, stale data and HTTP/authentication failures separately. The dashboard does not convert any of those states into “Live”.
+The provider reports “not configured”, “rate limited”, “no fixtures”, “no usable odds”, stale data and HTTP/authentication failures separately. The dashboard does not convert any of those states into “Live”.
 
 ## Run locally
 
@@ -21,6 +21,16 @@ python run.py
 ```
 
 Open `http://localhost:3000`.
+
+## Standalone interactive CLI
+
+The repository also includes the archive's interactive apisport-online fixtures CLI:
+
+```bash
+python app.py
+```
+
+Set `APISPORT_KEY` in `.env`, or use `SPORTS_API_KEY` as a fallback. The CLI reads only live, pre-match and odds data; it does not place bets.
 
 ## Test
 

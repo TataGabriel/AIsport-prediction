@@ -4,7 +4,7 @@
 - **Backend:** FastAPI application served by Uvicorn from `backend/main.py`.
 - **Frontend:** semantic HTML, CSS and vanilla JavaScript with Chart.js for the performance chart.
 - **Persistence:** append-only CSV services under `data/`; SQLite is intentionally not required for the current single-user demo.
-- **Integrations:** `backend/integrations/api_sports_provider.py` is the live provider boundary. It authenticates server-side with `x-apisports-key`, reads football and basketball fixtures and 1xBet odds, and rejects missing or stale data. Tennis is disabled.
+- **Integrations:** `backend/integrations/apisport_online_provider.py` is the live provider boundary. It authenticates server-side with `x-api-key`, reads football and basketball fixtures and provider odds, and rejects missing or stale data.
 - **Runtime:** one Python service serves `/api/*` and the static frontend. The dev command honors `PORT` and listens on `0.0.0.0`.
 - **Validation:** Python unit tests cover market rules, accumulator math and CSV persistence.
 

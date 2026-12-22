@@ -1,0 +1,2 @@
+[{"fixtureId":694798,"status":"FT","bookmaker":null,"market":"1x2","odds":{"choices":[{"name":"1","fractionalValue":"2/11"},{"name":"X","fractionalValue":"7/2"},{"name":"2","fractionalValue":"28/1"}],"suspended":false,"marketName":"Full time","marketPeriod":"Full-time"},"updatedAt":"2026-12-21T23:54:01.311Z"},
+ {"fixtureId":290154,"status":"FT","bookmaker":null,"market":"corners_over_under_13.5","odds":{"choices":[{"name":"Over","fractionalValue":"13/8"}],"suspended":false,"marketName":"Corners 2-Way","choiceGroup":"13.5","marketPeriod":"Full-time"}}]

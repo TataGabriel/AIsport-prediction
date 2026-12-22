@@ -1,0 +1,1061 @@
+{
+  "success": true,
+  "sport": "basketball",
+  "count": 18,
+  "response": [
+    {
+      "id": 199981,
+      "publicId": 199981,
+      "sport": "basketball",
+      "date": "2026-12-21T21:00:00.000Z",
+      "timestamp": 1797886800,
+      "round": null,
+      "venue": "War Memorial Gymnasium",
+      "status": {
+        "short": "LIVE",
+        "long": "2nd half",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200005,
+        "name": "NCAA Men's Division I",
+        "slug": "basketball-ncaa-men-s-division-i-950951",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 510000,
+          "name": "San Francisco Dons",
+          "shortName": null,
+          "slug": "san-francisco-dons-311626",
+          "logo": null,
+          "type": "team"
+        },
+        "away": {
+          "id": 151024,
+          "name": "Tulsa Golden Hurricane",
+          "shortName": "Tulsa",
+          "slug": "basketball-tulsa-golden-hurricane-86792",
+          "logo": "https://api.sofascore1.com/api/v1/team/86792/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 48,
+        "away": 77
+      },
+      "scores": {
+        "home": 48,
+        "away": 77,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 27,
+            "home": 30
+          },
+          "p2": {
+            "away": 50,
+            "home": 18
+          }
+        }
+      }
+    },
+    {
+      "id": 575973,
+      "publicId": 575973,
+      "sport": "basketball",
+      "date": "2026-12-21T21:00:00.000Z",
+      "timestamp": 1797886800,
+      "round": null,
+      "venue": "Crisler Center",
+      "status": {
+        "short": "LIVE",
+        "long": "2nd half",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200005,
+        "name": "NCAA Men's Division I",
+        "slug": "basketball-ncaa-men-s-division-i-950951",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 999281,
+          "name": "Michigan Wolverines",
+          "shortName": "Michigan",
+          "slug": "basketball-michigan-wolverines-34615",
+          "logo": "https://api.sofascore1.com/api/v1/team/34615/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 862206,
+          "name": "Detroit Titans",
+          "shortName": "Detroit",
+          "slug": "basketball-detroit-titans-66368",
+          "logo": "https://api.sofascore1.com/api/v1/team/66368/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 106,
+        "away": 73
+      },
+      "scores": {
+        "home": 106,
+        "away": 73,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 32,
+            "home": 51
+          },
+          "p2": {
+            "away": 41,
+            "home": 55
+          }
+        }
+      }
+    },
+    {
+      "id": 624806,
+      "publicId": 624806,
+      "sport": "basketball",
+      "date": "2026-12-21T21:00:00.000Z",
+      "timestamp": 1797886800,
+      "round": null,
+      "venue": "Jenny Craig Pavilion",
+      "status": {
+        "short": "Q4",
+        "long": "4th quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200006,
+        "name": "NCAA Women's Division I",
+        "slug": "basketball-ncaa-women-s-division-i-943688",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 773406,
+          "name": "San Diego Toreros",
+          "shortName": null,
+          "slug": "basketball-san-diego-toreros-271207",
+          "logo": "https://api.sofascore1.com/api/v1/team/271207/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 907123,
+          "name": "San Jose State Spartans",
+          "shortName": null,
+          "slug": "basketball-san-jose-state-spartans-271217",
+          "logo": "https://api.sofascore1.com/api/v1/team/271217/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 66,
+        "away": 65
+      },
+      "scores": {
+        "home": 66,
+        "away": 65,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 21,
+            "home": 11
+          },
+          "p2": {
+            "away": 13,
+            "home": 15
+          },
+          "p3": {
+            "away": 12,
+            "home": 18
+          },
+          "p4": {
+            "away": 19,
+            "home": 22
+          }
+        }
+      }
+    },
+    {
+      "id": 935618,
+      "publicId": 935618,
+      "sport": "basketball",
+      "date": "2026-12-21T21:30:00.000Z",
+      "timestamp": 1797888600,
+      "round": "Semifinals",
+      "venue": "H-E-B Center",
+      "status": {
+        "short": "Q4",
+        "long": "4th quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200004,
+        "name": "NBA G League Showcase Cup",
+        "slug": "basketball-nba-g-league-showcase-cup-568826",
+        "type": "League",
+        "logo": null,
+        "season": "2026"
+      },
+      "teams": {
+        "home": {
+          "id": 676169,
+          "name": "Austin Spurs",
+          "shortName": "Austin Spurs",
+          "slug": "basketball-austin-spurs-131404",
+          "logo": "https://api.sofascore1.com/api/v1/team/131404/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 708479,
+          "name": "Osceola Magic",
+          "shortName": "Osceola Magic",
+          "slug": "basketball-osceola-magic-270117",
+          "logo": "https://api.sofascore1.com/api/v1/team/270117/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 72,
+        "away": 70
+      },
+      "scores": {
+        "home": 72,
+        "away": 70,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 20,
+            "home": 19
+          },
+          "p2": {
+            "away": 25,
+            "home": 26
+          },
+          "p3": {
+            "away": 25,
+            "home": 27
+          },
+          "p4": {
+            "away": 0,
+            "home": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 375138,
+      "publicId": 375138,
+      "sport": "basketball",
+      "date": "2026-12-21T22:00:00.000Z",
+      "timestamp": 1797890400,
+      "round": null,
+      "venue": "Memorial Gymnasium",
+      "status": {
+        "short": "HT",
+        "long": "Halftime",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200005,
+        "name": "NCAA Men's Division I",
+        "slug": "basketball-ncaa-men-s-division-i-950951",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 471898,
+          "name": "Vanderbilt Commodores",
+          "shortName": "Vanderbilt",
+          "slug": "basketball-vanderbilt-commodores-41200",
+          "logo": "https://api.sofascore1.com/api/v1/team/41200/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 632223,
+          "name": "Wisconsin-Milwaukee Panthers",
+          "shortName": "Wisconsin-Milwaukee",
+          "slug": "basketball-wisconsin-milwaukee-panthers-86654",
+          "logo": "https://api.sofascore1.com/api/v1/team/86654/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 42,
+        "away": 32
+      },
+      "scores": {
+        "home": 42,
+        "away": 32,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 32,
+            "home": 42
+          }
+        }
+      }
+    },
+    {
+      "id": 889615,
+      "publicId": 889615,
+      "sport": "basketball",
+      "date": "2026-12-21T22:00:00.000Z",
+      "timestamp": 1797890400,
+      "round": null,
+      "venue": null,
+      "status": {
+        "short": "HT",
+        "long": "Halftime",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200006,
+        "name": "NCAA Women's Division I",
+        "slug": "basketball-ncaa-women-s-division-i-943688",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 744685,
+          "name": "Long Beach State 49ers",
+          "shortName": null,
+          "slug": "basketball-long-beach-state-49ers-249068",
+          "logo": "https://api.sofascore1.com/api/v1/team/249068/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 276337,
+          "name": "Northern Arizona Lumberjacks",
+          "shortName": null,
+          "slug": "northern-arizona-lumberjacks-766566",
+          "logo": null,
+          "type": "team"
+        }
+      },
+      "goals": {
+        "home": 28,
+        "away": 24
+      },
+      "scores": {
+        "home": 28,
+        "away": 24,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 18,
+            "home": 10
+          },
+          "p2": {
+            "away": 6,
+            "home": 18
+          }
+        }
+      }
+    },
+    {
+      "id": 932012,
+      "publicId": 932012,
+      "sport": "basketball",
+      "date": "2026-12-21T22:00:00.000Z",
+      "timestamp": 1797890400,
+      "round": null,
+      "venue": "Chiles Center",
+      "status": {
+        "short": "HT",
+        "long": "Halftime",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200004,
+        "name": "NBA G League Showcase Cup",
+        "slug": "basketball-nba-g-league-showcase-cup-568826",
+        "type": "League",
+        "logo": null,
+        "season": "2026"
+      },
+      "teams": {
+        "home": {
+          "id": 769539,
+          "name": "Rip City Remix",
+          "shortName": "RIP",
+          "slug": "basketball-rip-city-remix-492481",
+          "logo": "https://api.sofascore1.com/api/v1/team/492481/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 801448,
+          "name": "Long Island Nets",
+          "shortName": "LON",
+          "slug": "basketball-long-island-nets-236884",
+          "logo": "https://api.sofascore1.com/api/v1/team/236884/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 44,
+        "away": 48
+      },
+      "scores": {
+        "home": 44,
+        "away": 48,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 31,
+            "home": 17
+          },
+          "p2": {
+            "away": 17,
+            "home": 27
+          },
+          "p3": {
+            "away": 0,
+            "home": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 177571,
+      "publicId": 177571,
+      "sport": "basketball",
+      "date": "2026-12-21T22:00:00.000Z",
+      "timestamp": 1797890400,
+      "round": null,
+      "venue": "Western Hall",
+      "status": {
+        "short": "LIVE",
+        "long": "2nd half",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200383,
+        "name": "NCAA Men",
+        "slug": "basketball-ncaa-men-648",
+        "type": "league",
+        "logo": "https://api.sofascore1.com/api/v1/unique-tournament/648/image",
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 609892,
+          "name": "Western Illinois Leathernecks",
+          "shortName": "Western Illinois",
+          "slug": "basketball-western-illinois-leathernecks-86758",
+          "logo": "https://api.sofascore1.com/api/v1/team/86758/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 733400,
+          "name": "EWU Phantoms",
+          "shortName": "EWU",
+          "slug": "basketball-ewu-phantoms-238662",
+          "logo": "https://api.sofascore1.com/api/v1/team/238662/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 28,
+        "away": 36
+      },
+      "scores": {
+        "home": 28,
+        "away": 36,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 36,
+            "home": 28
+          },
+          "p2": {
+            "away": 0,
+            "home": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 336919,
+      "publicId": 336919,
+      "sport": "basketball",
+      "date": "2026-12-21T22:00:00.000Z",
+      "timestamp": 1797890400,
+      "round": null,
+      "venue": "ICCU Arena",
+      "status": {
+        "short": "Q3",
+        "long": "3rd quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200006,
+        "name": "NCAA Women's Division I",
+        "slug": "basketball-ncaa-women-s-division-i-943688",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 693048,
+          "name": "Idaho Vandals",
+          "shortName": null,
+          "slug": "basketball-idaho-vandals-216393",
+          "logo": "https://api.sofascore1.com/api/v1/team/216393/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 494144,
+          "name": "Seattle Redhawks",
+          "shortName": "Seattle Redhawks",
+          "slug": "basketball-seattle-redhawks-271168",
+          "logo": "https://api.sofascore1.com/api/v1/team/271168/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 37,
+        "away": 32
+      },
+      "scores": {
+        "home": 37,
+        "away": 32,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 15,
+            "home": 21
+          },
+          "p2": {
+            "away": 13,
+            "home": 14
+          },
+          "p3": {
+            "away": 4,
+            "home": 2
+          }
+        }
+      }
+    },
+    {
+      "id": 967029,
+      "publicId": 967029,
+      "sport": "basketball",
+      "date": "2026-12-21T22:30:00.000Z",
+      "timestamp": 1797892200,
+      "round": null,
+      "venue": "ExtraMile Arena",
+      "status": {
+        "short": "LIVE",
+        "long": "1st half",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200005,
+        "name": "NCAA Men's Division I",
+        "slug": "basketball-ncaa-men-s-division-i-950951",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 247829,
+          "name": "Boise State Broncos",
+          "shortName": null,
+          "slug": "boise-state-broncos-863922",
+          "logo": null,
+          "type": "team"
+        },
+        "away": {
+          "id": 793613,
+          "name": "Santa Clara Broncos",
+          "shortName": null,
+          "slug": "santa-clara-broncos-148011",
+          "logo": null,
+          "type": "team"
+        }
+      },
+      "goals": {
+        "home": 22,
+        "away": 25
+      },
+      "scores": {
+        "home": 22,
+        "away": 25,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 25,
+            "home": 22
+          }
+        }
+      }
+    },
+    {
+      "id": 885579,
+      "publicId": 885579,
+      "sport": "basketball",
+      "date": "2026-12-21T22:30:00.000Z",
+      "timestamp": 1797892200,
+      "round": "Round 1",
+      "venue": null,
+      "status": {
+        "short": "Q2",
+        "long": "2nd quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200444,
+        "name": "Brazil NBB",
+        "slug": "basketball-nbb-1562",
+        "type": "league",
+        "logo": "https://api.sofascore1.com/api/v1/unique-tournament/1562/image",
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 826452,
+          "name": "Caxias do Sul",
+          "shortName": "Caxias ",
+          "slug": "basketball-caxias-do-sul-207004",
+          "logo": "https://api.sofascore1.com/api/v1/team/207004/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 405165,
+          "name": "Mogi das Cruzes",
+          "shortName": "Mogi",
+          "slug": "basketball-mogi-das-cruzes-129840",
+          "logo": "https://api.sofascore1.com/api/v1/team/129840/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 25,
+        "away": 31
+      },
+      "scores": {
+        "home": 25,
+        "away": 31,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 18,
+            "home": 16
+          },
+          "p2": {
+            "away": 13,
+            "home": 9
+          }
+        }
+      }
+    },
+    {
+      "id": 890764,
+      "publicId": 890764,
+      "sport": "basketball",
+      "date": "2026-12-21T22:30:00.000Z",
+      "timestamp": 1797892200,
+      "round": "Round 1",
+      "venue": null,
+      "status": {
+        "short": "Q2",
+        "long": "2nd quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200444,
+        "name": "Brazil NBB",
+        "slug": "basketball-nbb-1562",
+        "type": "league",
+        "logo": "https://api.sofascore1.com/api/v1/unique-tournament/1562/image",
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 867401,
+          "name": "Club Athl\u00e9tico Paulistano",
+          "shortName": "Paulistano",
+          "slug": "basketball-paulistano-129844",
+          "logo": "https://api.sofascore1.com/api/v1/team/129844/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 276028,
+          "name": "Minas T\u00eanis Clube",
+          "shortName": "Minas",
+          "slug": "basketball-minas-tenis-clube-129838",
+          "logo": "https://api.sofascore1.com/api/v1/team/129838/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 33,
+        "away": 35
+      },
+      "scores": {
+        "home": 33,
+        "away": 35,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 19,
+            "home": 19
+          },
+          "p2": {
+            "away": 16,
+            "home": 14
+          }
+        }
+      }
+    },
+    {
+      "id": 897531,
+      "publicId": 897531,
+      "sport": "basketball",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": "Round 1",
+      "venue": null,
+      "status": {
+        "short": "Q1",
+        "long": "1st quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200444,
+        "name": "Brazil NBB",
+        "slug": "basketball-nbb-1562",
+        "type": "league",
+        "logo": "https://api.sofascore1.com/api/v1/unique-tournament/1562/image",
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 792400,
+          "name": "Flamengo",
+          "shortName": "Flamengo",
+          "slug": "basketball-flamengo-89918",
+          "logo": "https://api.sofascore1.com/api/v1/team/89918/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 598094,
+          "name": "Basquete Osasco",
+          "shortName": "Osasco",
+          "slug": "basketball-basquete-osasco-292996",
+          "logo": "https://api.sofascore1.com/api/v1/team/292996/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 13,
+        "away": 7
+      },
+      "scores": {
+        "home": 13,
+        "away": 7,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 7,
+            "home": 13
+          }
+        }
+      }
+    },
+    {
+      "id": 180299,
+      "publicId": 180299,
+      "sport": "basketball",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": null,
+      "venue": null,
+      "status": {
+        "short": "LIVE",
+        "long": "1st half",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200005,
+        "name": "NCAA Men's Division I",
+        "slug": "basketball-ncaa-men-s-division-i-950951",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 723706,
+          "name": "Iowa State Cyclones",
+          "shortName": null,
+          "slug": "iowa-state-cyclones-732721",
+          "logo": null,
+          "type": "team"
+        },
+        "away": {
+          "id": 374933,
+          "name": "Northern Arizona Lumberjacks",
+          "shortName": null,
+          "slug": "northern-arizona-lumberjacks-633070",
+          "logo": null,
+          "type": "team"
+        }
+      },
+      "goals": {
+        "home": 0,
+        "away": 0
+      },
+      "scores": {
+        "home": 0,
+        "away": 0,
+        "winner": "draw",
+        "periods": {
+          "p1": {
+            "away": 0,
+            "home": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 604914,
+      "publicId": 604914,
+      "sport": "basketball",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": "Round 1",
+      "venue": null,
+      "status": {
+        "short": "Q1",
+        "long": "1st quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200444,
+        "name": "Brazil NBB",
+        "slug": "basketball-nbb-1562",
+        "type": "league",
+        "logo": "https://api.sofascore1.com/api/v1/unique-tournament/1562/image",
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 260284,
+          "name": "Botafogo",
+          "shortName": "Botafogo",
+          "slug": "basketball-botafogo-269215",
+          "logo": "https://api.sofascore1.com/api/v1/team/269215/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 257148,
+          "name": "EC Pinheiros",
+          "shortName": "Pinheiros",
+          "slug": "basketball-ec-pinheiros-89916",
+          "logo": "https://api.sofascore1.com/api/v1/team/89916/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 6,
+        "away": 7
+      },
+      "scores": {
+        "home": 6,
+        "away": 7,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 7,
+            "home": 6
+          }
+        }
+      }
+    },
+    {
+      "id": 796247,
+      "publicId": 796247,
+      "sport": "basketball",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": null,
+      "venue": null,
+      "status": {
+        "short": "LIVE",
+        "long": "1st half",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200005,
+        "name": "NCAA Men's Division I",
+        "slug": "basketball-ncaa-men-s-division-i-950951",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 794339,
+          "name": "Virginia Tech Hokies",
+          "shortName": "Virginia Tech",
+          "slug": "basketball-virginia-tech-hokies-87336",
+          "logo": "https://api.sofascore1.com/api/v1/team/87336/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 920762,
+          "name": "Virginia Military Keydets",
+          "shortName": "Virginia Military",
+          "slug": "basketball-virginia-military-keydets-89122",
+          "logo": "https://api.sofascore1.com/api/v1/team/89122/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 6,
+        "away": 3
+      },
+      "scores": {
+        "home": 6,
+        "away": 3,
+        "winner": "home",
+        "periods": {
+          "p1": {
+            "away": 3,
+            "home": 6
+          }
+        }
+      }
+    },
+    {
+      "id": 951757,
+      "publicId": 951757,
+      "sport": "basketball",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": null,
+      "venue": null,
+      "status": {
+        "short": "Q1",
+        "long": "1st quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200006,
+        "name": "NCAA Women's Division I",
+        "slug": "basketball-ncaa-women-s-division-i-943688",
+        "type": "League",
+        "logo": null,
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 559189,
+          "name": "Bryant Bulldogs",
+          "shortName": null,
+          "slug": "basketball-bryant-bulldogs-270986",
+          "logo": "https://api.sofascore1.com/api/v1/team/270986/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 730004,
+          "name": "Brown Bears",
+          "shortName": null,
+          "slug": "basketball-brown-bears-271260",
+          "logo": "https://api.sofascore1.com/api/v1/team/271260/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 0,
+        "away": 2
+      },
+      "scores": {
+        "home": 0,
+        "away": 2,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 2,
+            "home": 0
+          }
+        }
+      }
+    },
+    {
+      "id": 752384,
+      "publicId": 752384,
+      "sport": "basketball",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": "Round 1",
+      "venue": null,
+      "status": {
+        "short": "Q1",
+        "long": "1st quarter",
+        "elapsed": null
+      },
+      "league": {
+        "id": 200444,
+        "name": "Brazil NBB",
+        "slug": "basketball-nbb-1562",
+        "type": "league",
+        "logo": "https://api.sofascore1.com/api/v1/unique-tournament/1562/image",
+        "season": "26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 399539,
+          "name": "Corinthians",
+          "shortName": "Corinthians",
+          "slug": "basketball-corinthians-300834",
+          "logo": "https://api.sofascore1.com/api/v1/team/300834/image",
+          "type": "club"
+        },
+        "away": {
+          "id": 469570,
+          "name": "Cruzeiro Basquete",
+          "shortName": "Cruzeiro",
+          "slug": "basketball-cruzeiro-basquete-512430",
+          "logo": "https://api.sofascore1.com/api/v1/team/512430/image",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 4,
+        "away": 9
+      },
+      "scores": {
+        "home": 4,
+        "away": 9,
+        "winner": "away",
+        "periods": {
+          "p1": {
+            "away": 9,
+            "home": 4
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "success": true,
+  "sport": "football",
+  "count": 2,
+  "response": [
+    {
+      "id": 694798,
+      "publicId": 694798,
+      "sport": "football",
+      "date": "2026-12-21T22:05:00.000Z",
+      "timestamp": 1797890700,
+      "round": "Live Catch-up",
+      "venue": null,
+      "status": {
+        "short": "HT",
+        "long": "Halftime",
+        "elapsed": 60
+      },
+      "league": {
+        "id": 1367,
+        "name": "Jamaica Premier League",
+        "slug": "premier-league",
+        "type": "league",
+        "logo": "/static/images/leagues/1892.png",
+        "season": "Premier League 26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 918682,
+          "name": "Chapelton Maroons FC",
+          "shortName": null,
+          "slug": "chapelton-maroons-fc-455021",
+          "logo": "/static/images/teams/455021.png",
+          "type": "club"
+        },
+        "away": {
+          "id": 731195,
+          "name": "Montego Bay United FC",
+          "shortName": null,
+          "slug": "montego-bay-united",
+          "logo": "/static/images/teams/173724.png",
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 2,
+        "away": 1
+      },
+      "scores": {
+        "home": 2,
+        "away": 1,
+        "winner": null,
+        "periods": {}
+      }
+    },
+    {
+      "id": 150043,
+      "publicId": 150043,
+      "sport": "football",
+      "date": "2026-12-21T23:00:00.000Z",
+      "timestamp": 1797894000,
+      "round": "Live Catch-up",
+      "venue": null,
+      "status": {
+        "short": "1H",
+        "long": "First Half, Kick Off",
+        "elapsed": 7
+      },
+      "league": {
+        "id": 1296,
+        "name": "ABFA Premier League",
+        "slug": "abfa-premier-league",
+        "type": "league",
+        "logo": "/static/images/leagues/19790.png",
+        "season": "ABFA Premier League 26/27"
+      },
+      "teams": {
+        "home": {
+          "id": 587158,
+          "name": "Villa Lions FC",
+          "shortName": null,
+          "slug": "villa-lions-fc-459377",
+          "logo": "/static/images/teams/459377.png",
+          "type": "club"
+        },
+        "away": {
+          "id": 531098,
+          "name": "Freeman's Vill Scorpions FC",
+          "shortName": null,
+          "slug": "freemans-vill-scorpions-fc",
+          "logo": null,
+          "type": "club"
+        }
+      },
+      "goals": {
+        "home": 0,
+        "away": 0
+      },
+      "scores": {
+        "home": 0,
+        "away": 0,
+        "winner": null,
+        "periods": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "success": true,
+  "count": 18,
+  "response": [
+    {
+      "id": 1,
+      "name": "Football",
+      "slug": "football",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/football.svg",
+      "liveFixtures": 2,
+      "leaguesCount": 11699
+    },
+    {
+      "id": 3,
+      "name": "Tennis",
+      "slug": "tennis",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/tennis.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 176
+    },
+    {
+      "id": 4,
+      "name": "Basketball",
+      "slug": "basketball",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/basketball.svg",
+      "liveFixtures": 18,
+      "leaguesCount": 311
+    },
+    {
+      "id": 5,
+      "name": "Baseball",
+      "slug": "baseball",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/baseball.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 21
+    },
+    {
+      "id": 6,
+      "name": "Volleyball",
+      "slug": "volleyball",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/volleyball.svg",
+      "liveFixtures": 2,
+      "leaguesCount": 190
+    },
+    {
+      "id": 7,
+      "name": "American Football",
+      "slug": "american-football",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/american-football.svg",
+      "liveFixtures": 1,
+      "leaguesCount": 12
+    },
+    {
+      "id": 8,
+      "name": "Handball",
+      "slug": "handball",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/handball.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 175
+    },
+    {
+      "id": 9,
+      "name": "Table Tennis",
+      "slug": "table-tennis",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/table-tennis.svg",
+      "liveFixtures": 90,
+      "leaguesCount": 16
+    },
+    {
+      "id": 10,
+      "name": "Ice Hockey",
+      "slug": "ice-hockey",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/ice-hockey.svg",
+      "liveFixtures": 1,
+      "leaguesCount": 74
+    },
+    {
+      "id": 11,
+      "name": "Darts",
+      "slug": "darts",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/darts.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 6
+    },
+    {
+      "id": 12,
+      "name": "Esports",
+      "slug": "esports",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/esports.svg",
+      "liveFixtures": 1,
+      "leaguesCount": 46
+    },
+    {
+      "id": 13,
+      "name": "Motorsport",
+      "slug": "motorsport",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/motorsport.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 8
+    },
+    {
+      "id": 15,
+      "name": "Cricket",
+      "slug": "cricket",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/cricket.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 54
+    },
+    {
+      "id": 16,
+      "name": "MMA",
+      "slug": "mma",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/mma.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 14
+    },
+    {
+      "id": 17,
+      "name": "Rugby",
+      "slug": "rugby",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/rugby.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 57
+    },
+    {
+      "id": 18,
+      "name": "Futsal",
+      "slug": "futsal",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/futsal.svg",
+      "liveFixtures": 1,
+      "leaguesCount": 235
+    },
+    {
+      "id": 19,
+      "name": "Badminton",
+      "slug": "badminton",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/badminton.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 19
+    },
+    {
+      "id": 21,
+      "name": "Snooker",
+      "slug": "snooker",
+      "iconUrl": "https://cdn.apisport.online/icons/sports/snooker.svg",
+      "liveFixtures": 0,
+      "leaguesCount": 7
+    }
+  ]
+}

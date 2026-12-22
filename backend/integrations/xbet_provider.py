@@ -1,7 +1,7 @@
-"""Legacy 1xBet provider boundary.
+"""Legacy external betting provider boundary.
 
 No direct 1xBet scraping or account credentials are implemented here.
-Use API-Sports for verified sports data and a separate official placement API for betting.
+Use apisport-online for verified sports data and a separate official placement API for betting.
 """
 
 from dataclasses import dataclass
